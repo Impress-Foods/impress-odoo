@@ -12,11 +12,32 @@
         <field name="exchange_file_ext">intchg</field>
         <field name="generate_model_id" ref="edi_x12.model_edi_x12_handler_generate" />
         <field name="send_model_id" ref="edi_storage_oca.model_edi_oca_storage_handler" />
+        <field name="check_model_id" ref="edi_x12.model_edi_x12_handler_check" />
         <!-- Costco answers with a 997, which arrives as a Rithum (In) file. -->
         <field name="ack_type_id" ref="edi_rithum.rithum_in" />
         <field name="advanced_settings_edit">x12:
   map_set: edi_rithum_costco/x12_maps
   mapping: edi.rithum.costco.mapping.856
+  filename: "HUB{control:09d}"
+</field>
+    </record>
+
+    <!-- What we cannot ship yet, sent when Odoo creates the backorder of a delivery. -->
+    <record id="costco_backorder_out" model="edi.exchange.type">
+        <field name="name">Costco 856 Backorder (Out)</field>
+        <field name="code">costco_backorder_out</field>
+        <field name="backend_type_id" ref="edi_x12.edi_backend_x12"/>
+        <field name="backend_id" ref="edi_rithum.rithum_backend" />
+        <field name="direction">output</field>
+        <field name="encoding">cp1252</field>
+        <field name="exchange_file_ext">intchg</field>
+        <field name="generate_model_id" ref="edi_x12.model_edi_x12_handler_generate" />
+        <field name="send_model_id" ref="edi_storage_oca.model_edi_oca_storage_handler" />
+        <field name="check_model_id" ref="edi_x12.model_edi_x12_handler_check" />
+        <field name="ack_type_id" ref="edi_rithum.rithum_in" />
+        <field name="advanced_settings_edit">x12:
+  map_set: edi_rithum_costco/x12_maps
+  mapping: edi.rithum.costco.mapping.backorder
   filename: "HUB{control:09d}"
 </field>
     </record>
@@ -32,6 +53,7 @@
         <field name="exchange_file_ext">intchg</field>
         <field name="generate_model_id" ref="edi_x12.model_edi_x12_handler_generate" />
         <field name="send_model_id" ref="edi_storage_oca.model_edi_oca_storage_handler" />
+        <field name="check_model_id" ref="edi_x12.model_edi_x12_handler_check" />
         <field name="ack_type_id" ref="edi_rithum.rithum_in" />
         <field name="advanced_settings_edit">x12:
   map_set: edi_rithum_costco/x12_maps
@@ -51,6 +73,7 @@
         <field name="exchange_file_ext">intchg</field>
         <field name="generate_model_id" ref="edi_x12.model_edi_x12_handler_generate" />
         <field name="send_model_id" ref="edi_storage_oca.model_edi_oca_storage_handler" />
+        <field name="check_model_id" ref="edi_x12.model_edi_x12_handler_check" />
         <field name="ack_type_id" ref="edi_rithum.rithum_in" />
         <field name="advanced_settings_edit">x12:
   map_set: edi_rithum_costco/x12_maps
