@@ -147,13 +147,8 @@ class TestFlow850(TransactionCase):
 
     def _confirm_from_costco(self, order):
         """Confirm ``order`` as the intake does an order received from Costco."""
-        order.origin_exchange_record_id = self.backend.create_record(
-            "rithum_in",
-            {
-                "rithum_partner_id": self.env.ref(
-                    "edi_rithum_costco.rithum_partner_costco"
-                ).id
-            },
+        order.rithum_partner_id = self.env.ref(
+            "edi_rithum_costco.rithum_partner_costco"
         )
         order.action_confirm()
 
