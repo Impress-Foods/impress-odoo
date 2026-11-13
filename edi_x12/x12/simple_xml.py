@@ -11,6 +11,14 @@ from defusedxml import ElementTree
 ROOT_TAG: Final = "x12simple"
 
 
+class MissingElementError(ValueError):
+    """A required element is absent from its segment.
+
+    A ``ValueError``, so the EDI framework treats it as an error of the record
+    being processed, never as a failure of the job that processes it.
+    """
+
+
 @dataclass(frozen=True)
 class Segment:
     """One segment instance: its id and the elements present, keyed by map id."""
@@ -23,9 +31,11 @@ class Segment:
         return self.values.get(element_id, default)
 
     def required(self, element_id: str) -> str:
-        """Value of ``element_id``; raises ``KeyError`` when the element is absent."""
+        """Value of ``element_id``; raises ``MissingElementError`` when it is absent."""
         if element_id not in self.values:
-            raise KeyError(f"{element_id} is absent from segment {self.seid}")
+            raise MissingElementError(
+                f"{element_id} is absent from segment {self.seid}"
+            )
         return self.values[element_id]
 
 

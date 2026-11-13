@@ -12,14 +12,18 @@ EXCHANGE_SEND = "exchange_send"
 
 class TestInventoryFlow(CostcoShipmentCase):
     def _bind(self, **changes):
-        binding = self.env["edi.rithum.costco.product"].create(
+        """The kit's binding: the one a received order made, or a new one."""
+        bindings = self.env["edi.rithum.costco.product"].with_context(active_test=False)
+        binding = bindings.search(
+            [("backend_id", "=", self.backend.id), ("product_id", "=", self.kit.id)]
+        ) or bindings.create(
             {
                 "backend_id": self.backend.id,
                 "product_id": self.kit.id,
                 "costco_sku": "COSTCO-1",
-                **changes,
             }
         )
+        binding.write(changes)
         return binding
 
     def _send(self):
@@ -147,8 +151,9 @@ class TestInventoryFlow(CostcoShipmentCase):
         self.assertIn("REF*WS*2001*0~", text)
 
     def test_products_are_bound_from_the_costco_orders_received(self):
+        """The button binds the products of orders received before binding."""
         self._order(kits=3)
-        self.assertFalse(self.env["edi.rithum.costco.product"].search([]))
+        self.env["edi.rithum.costco.product"].search([]).unlink()
         self.backend.action_costco_bind_products()
         binding = self.env["edi.rithum.costco.product"].search([])
         self.assertEqual(binding.product_id, self.kit)
@@ -165,13 +170,10 @@ class TestInventoryFlow(CostcoShipmentCase):
         self.assertEqual(binding.costco_sku, "COSTCO-1")
 
     def test_receiving_an_order_binds_its_products(self):
-        order, __ = self._order(kits=3)
-        self.env["edi.rithum.costco.product"].bind_order_lines(
-            self.backend, order.order_line
-        )
-        self.assertEqual(
-            self.env["edi.rithum.costco.product"].search([]).product_id, self.kit
-        )
+        self._order(kits=3)
+        binding = self.env["edi.rithum.costco.product"].search([])
+        self.assertEqual(binding.product_id, self.kit)
+        self.assertEqual(binding.costco_sku, "COSTCO-1")
 
     def test_the_scheduled_action_sends_the_inventory(self):
         self._stocked()

@@ -69,28 +69,32 @@ class CostcoShipmentCase(TransactionCase):
 
     def _order(self, kits=3, from_edi=True, sku="KIT-1"):
         """A confirmed Costco order for ``kits`` boxes, and its delivery."""
+        po_number = f"PO-{next(self._orders)}"
         text = _order_text(
-            po_number=f"PO-{next(self._orders)}",
+            po_number=po_number,
             vendor_sku=sku,
             quantity=str(kits),
         )
+        if not from_edi:  # an order typed in, not received from Costco
+            order = self.env["edi.rithum.costco.mapping.850"].create_orders(
+                text, SCHEME, MAP_PATH, backend=self.backend
+            )
+            order.action_confirm()
+            return order, order.picking_ids
+        # Received the way production receives it: the file lands in the inbox,
+        # each 850 gets its own record, which creates the order.
         record = self.backend.create_record(
             "rithum_in",
             {
+                "exchange_filename": f"{po_number}.intchg",
                 "exchange_file": base64.b64encode(text.encode("cp1252")),
-                "rithum_partner_id": self.env.ref(
-                    "edi_rithum_costco.rithum_partner_costco"
-                ).id,
+                "edi_exchange_state": "input_received",
             },
         )
-        order = self.env["sale.order"].browse()
-        order = self.env["edi.rithum.costco.mapping.850"].create_orders(
-            text,
-            SCHEME,
-            MAP_PATH,
-            exchange_record=record if from_edi else None,
-            backend=self.backend,
-        )
+        with mock.patch.object(self.env.registry["edi.backend"], "exchange_send"):
+            record.with_context(x12_in_job=True).action_exchange_process()
+        order = self.env["sale.order"].search([("client_order_ref", "=", po_number)])
+        self.assertEqual(len(order), 1, record.exchange_error)
         order.action_confirm()
         return order, order.picking_ids
 
