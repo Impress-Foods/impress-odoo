@@ -82,7 +82,7 @@ class CostcoShipmentCase(TransactionCase):
             order.action_confirm()
             return order, order.picking_ids
         # Received the way production receives it: the file lands in the inbox,
-        # each 850 gets its own record, which creates the order.
+        # each 850 gets its own record, which creates and confirms the order.
         record = self.backend.create_record(
             "rithum_in",
             {
@@ -95,7 +95,7 @@ class CostcoShipmentCase(TransactionCase):
             record.with_context(x12_in_job=True).action_exchange_process()
         order = self.env["sale.order"].search([("client_order_ref", "=", po_number)])
         self.assertEqual(len(order), 1, record.exchange_error)
-        order.action_confirm()
+        self.assertEqual(order.state, "sale")
         return order, order.picking_ids
 
     def _pack(self, picking, kits_per_package, weight=5.0):
