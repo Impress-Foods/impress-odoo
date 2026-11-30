@@ -52,58 +52,71 @@ class MrpCampaignCreator(models.Model):
         self.available_lines = json.dumps(self._get_available_lines())
         self.selected_line_ids = "[]"
 
+    # -------------------------------------------------------------------------
+    # SOURCES (hooks for workflow bridges)
+    # -------------------------------------------------------------------------
+    def _get_source_model(self) -> str:
+        return "stock.move"
+
+    def _get_source_domain(self) -> Domain:
+        """Domain of the sources of the workflow, for display and confirmation."""
+        self.ensure_one()
+        if self.workflow_type != "direct":
+            return Domain.FALSE
+        return (
+            Domain("product_id.anchor_product_id", "=", self.product_id.id)
+            & Domain("state", "not in", ["draft", "done", "cancel"])
+            # Goods coming back from a customer are not demand. Return links are
+            # not always set, and Pick moves are internal: test the source only.
+            & Domain("location_id.usage", "!=", "customer")
+            & (
+                Domain("sale_line_id", "!=", False)
+                | Domain("picking_id.picking_type_code", "=", "outgoing")
+            )
+        )
+
+    def _filter_sources(self, sources: models.Model) -> models.Model:
+        """Hook for conditions that cannot be expressed in a domain."""
+        return sources
+
+    def _get_remaining_qty_by_source(self, sources: models.Model) -> dict[int, float]:
+        return self.env["stock.move"]._get_qty_to_fulfill_by_moves(sources)
+
+    def _prepare_available_lines(
+        self, sources: models.Model, qty_by_source: dict[int, float]
+    ) -> list[dict]:
+        return [
+            {
+                "id": move.id,
+                "name": f"{move.origin or 'No origin'} "
+                f"| {move.product_id.display_name}",
+                "qty": qty_by_source[move.id],
+                "uom": move.product_uom.display_name,
+                "date": move.date_deadline.isoformat() if move.date_deadline else None,
+                "additional_ref": move.sale_customer_ref or "",
+            }
+            for move in sources
+        ]
+
+    def _get_valid_sources(self) -> models.Model:
+        """Sources of the workflow that still have a quantity to plan."""
+        self.ensure_one()
+        source_model = self.env[self._get_source_model()]
+        if not self.product_id:
+            return source_model
+        sources = self._filter_sources(source_model.search(self._get_source_domain()))
+        qty_by_source = self._get_remaining_qty_by_source(sources)
+        return sources.filtered(lambda source: qty_by_source[source.id] > 0)
+
     def _get_available_lines(self) -> list[dict]:
         self.ensure_one()
-        if self.workflow_type == "direct":
-            result = []
-            moves = self._get_valid_sources()
-            qty_by_move = self.env["stock.move"]._get_qty_to_fulfill_by_moves(moves)
-            for move in moves:
-                qty = qty_by_move[move.id]
-                if qty <= 0:
-                    continue
-                result.append(
-                    {
-                        "id": move.id,
-                        "name": f"{move.origin or 'No origin'} "
-                        f"| {move.product_id.display_name}",
-                        "qty": qty,
-                        "uom": move.product_uom.display_name,
-                        "date": move.date_deadline.isoformat()
-                        if move.date_deadline
-                        else None,
-                        "additional_ref": move.sale_customer_ref or "",
-                    }
-                )
-            return result
-        return []
+        sources = self._get_valid_sources()
+        qty_by_source = self._get_remaining_qty_by_source(sources)
+        return self._prepare_available_lines(sources, qty_by_source)
 
-    def _get_valid_sources(self):
-        self.ensure_one()
-        if self.workflow_type == "direct":
-            if not self.product_id:
-                return self.env["stock.move"]
-            return self.env["stock.move"].search(
-                Domain("product_id.anchor_product_id", "=", self.product_id.id)
-                & Domain("state", "not in", ["draft", "done", "cancel"])
-                # Goods coming back from a customer are not demand. Return links are
-                # not always set, and Pick moves are internal: test the source only.
-                & Domain("location_id.usage", "!=", "customer")
-                & (
-                    Domain("sale_line_id", "!=", False)
-                    | Domain("picking_id.picking_type_code", "=", "outgoing")
-                )
-            )
-
-        return self.env["stock.move"]
-
-    def _get_selected_sources(self):
-        selected_ids = json.loads(self.selected_line_ids or "[]")
-        valid_sources = self._get_valid_sources()
-        if valid_sources:
-            return valid_sources.filtered(lambda r: r.id in selected_ids)
-        else:
-            return []
+    def _get_selected_sources(self) -> models.Model:
+        selected_ids = set(json.loads(self.selected_line_ids or "[]"))
+        return self._get_valid_sources().filtered(lambda r: r.id in selected_ids)
 
     def _create_demands(self, campaign) -> None:
         if self.workflow_type == "direct":

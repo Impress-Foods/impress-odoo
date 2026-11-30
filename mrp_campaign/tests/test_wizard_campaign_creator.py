@@ -489,3 +489,24 @@ class TestMrpCampaignWizard(CampaignDirectCase):
             sale_line_id=self._create_sale_line().id,
         )
         self.assertIn(move.id, self._get_source_ids())
+
+    def test_source_allocated_meanwhile_is_not_promised(self):
+        """Two wizards open on the same source must not promise it twice."""
+        customers = self.env.ref("stock.stock_location_customers")
+        move = self._create_source_move(
+            self.stock_location, customers, sale_line_id=self._create_sale_line().id
+        )
+        first, second = (
+            self.wizard_model.create(
+                {
+                    "product_id": self.bulk_material.id,
+                    "selected_line_ids": json.dumps([move.id]),
+                }
+            )
+            for _index in range(2)
+        )
+        first.process_wizard()
+        action = second.process_wizard()
+        campaign = self.env["mrp.campaign"].browse(action["res_id"])
+        self.assertFalse(campaign.demand_line_ids)
+        self.assertEqual(move._get_qty_to_fulfill(), 0.0)
