@@ -471,6 +471,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp_campaign.field_product_template__display_name
 #: model:ir.model.fields,field_description:mrp_campaign.field_report_mrp_campaign_report_mrp_campaign_document__display_name
 #: model:ir.model.fields,field_description:mrp_campaign.field_stock_move__display_name
+#: model:ir.model.fields,field_description:mrp_campaign.field_stock_rule__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -531,6 +532,11 @@ msgid "Has Message"
 msgstr ""
 
 #. module: mrp_campaign
+#: model:ir.model.fields,help:mrp_campaign.field_mrp_campaign_wizard_creator__date_from
+msgid "Hide the sources dated before this day. Clear it to show all of them."
+msgstr ""
+
+#. module: mrp_campaign
 #: model:ir.model.fields,field_description:mrp_campaign.field_mrp_bom__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_mrp_campaign__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_mrp_campaign_demand__id
@@ -544,6 +550,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp_campaign.field_product_template__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_report_mrp_campaign_report_mrp_campaign_document__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_stock_move__id
+#: model:ir.model.fields,field_description:mrp_campaign.field_stock_rule__id
 msgid "ID"
 msgstr ""
 
@@ -756,6 +763,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mrp_campaign/static/src/components/campaign_partition/campaign_node/campaign_node.xml:0
 msgid "Min"
+msgstr ""
+
+#. module: mrp_campaign
+#: model:ir.model.fields,help:mrp_campaign.field_stock_move__campaign_split_from_id
+msgid "Move this one was split from while promised to a campaign."
 msgstr ""
 
 #. module: mrp_campaign
@@ -1067,6 +1079,11 @@ msgid "Source Document Model"
 msgstr ""
 
 #. module: mrp_campaign
+#: model:ir.model.fields,field_description:mrp_campaign.field_mrp_campaign_wizard_creator__date_from
+msgid "Sources From"
+msgstr ""
+
+#. module: mrp_campaign
 #: model_terms:ir.ui.view,arch_db:mrp_campaign.view_mrp_campaign_form
 msgid "Split Campaign"
 msgstr ""
@@ -1075,6 +1092,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp_campaign/models/mrp_campaign.py:0
 msgid "Split Campaign: %s"
+msgstr ""
+
+#. module: mrp_campaign
+#: model:ir.model.fields,field_description:mrp_campaign.field_stock_move__campaign_split_from_id
+msgid "Split From (Campaign)"
 msgstr ""
 
 #. module: mrp_campaign
@@ -1099,6 +1121,11 @@ msgstr ""
 #. module: mrp_campaign
 #: model:ir.model,name:mrp_campaign.model_stock_move
 msgid "Stock Move"
+msgstr ""
+
+#. module: mrp_campaign
+#: model:ir.model,name:mrp_campaign.model_stock_rule
+msgid "Stock Rule"
 msgstr ""
 
 #. module: mrp_campaign
