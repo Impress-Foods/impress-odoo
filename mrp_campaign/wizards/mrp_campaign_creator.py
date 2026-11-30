@@ -85,7 +85,10 @@ class MrpCampaignCreator(models.Model):
                 return self.env["stock.move"]
             return self.env["stock.move"].search(
                 Domain("product_id.anchor_product_id", "=", self.product_id.id)
-                & Domain("state", "not in", ["draft", "done", "cancelled"])
+                & Domain("state", "not in", ["draft", "done", "cancel"])
+                # Goods coming back from a customer are not demand. Return links are
+                # not always set, and Pick moves are internal: test the source only.
+                & Domain("location_id.usage", "!=", "customer")
                 & (
                     Domain("sale_line_id", "!=", False)
                     | Domain("picking_id.picking_type_code", "=", "outgoing")

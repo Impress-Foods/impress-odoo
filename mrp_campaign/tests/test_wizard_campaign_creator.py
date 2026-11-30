@@ -430,3 +430,62 @@ class TestMrpCampaignWizard(CampaignDirectCase):
         for item in available:
             if item["id"] == move2.id:
                 self.assertEqual(item["qty"], 10.0)
+
+    def _create_source_move(self, location, location_dest, **values):
+        move = self.env["stock.move"].create(
+            {
+                "product_id": self.int_prod_x_red.id,
+                "product_uom_qty": 10.0,
+                "location_id": location.id,
+                "location_dest_id": location_dest.id,
+                **values,
+            }
+        )
+        move._action_confirm(merge=False)
+        return move
+
+    def _create_sale_line(self):
+        order = self.env["sale.order"].create(
+            {"partner_id": self.env["res.partner"].create({"name": "Customer"}).id}
+        )
+        return self.env["sale.order.line"].create(
+            {
+                "order_id": order.id,
+                "product_id": self.int_prod_x_red.id,
+                "product_uom_qty": 10.0,
+            }
+        )
+
+    def _get_source_ids(self):
+        wizard = self.wizard_model.create({"product_id": self.bulk_material.id})
+        available_ids = {line["id"] for line in wizard._get_available_lines()}
+        self.assertLessEqual(available_ids, set(wizard._get_valid_sources().ids))
+        return available_ids
+
+    def test_cancelled_move_is_not_a_source(self):
+        customers = self.env.ref("stock.stock_location_customers")
+        move = self._create_source_move(
+            self.stock_location, customers, sale_line_id=self._create_sale_line().id
+        )
+        self.assertIn(move.id, self._get_source_ids())
+        move._action_cancel()
+        self.assertNotIn(move.id, self._get_source_ids())
+
+    def test_move_from_customer_is_not_a_source(self):
+        customers = self.env.ref("stock.stock_location_customers")
+        move = self._create_source_move(
+            customers, self.stock_location, sale_line_id=self._create_sale_line().id
+        )
+        self.assertFalse(move.origin_returned_move_id)
+        self.assertNotIn(move.id, self._get_source_ids())
+
+    def test_internal_pick_for_sale_is_a_source(self):
+        pack_location = self.env["stock.location"].create(
+            {"name": "Output", "usage": "internal"}
+        )
+        move = self._create_source_move(
+            self.stock_location,
+            pack_location,
+            sale_line_id=self._create_sale_line().id,
+        )
+        self.assertIn(move.id, self._get_source_ids())

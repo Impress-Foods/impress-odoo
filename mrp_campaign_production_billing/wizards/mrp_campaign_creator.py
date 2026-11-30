@@ -1,5 +1,10 @@
 from odoo import fields, models
 
+from odoo.addons.mrp_campaign.models.mrp_campaign import MrpCampaign
+from odoo.addons.mrp_campaign.models.mrp_campaign_demand import MrpCampaignDemand
+from odoo.addons.product.models.product_product import ProductProduct
+from odoo.addons.sale.models.sale_order_line import SaleOrderLine
+
 
 class MrpCampaignCreator(models.Model):
     _inherit = "mrp.campaign.wizard.creator"
@@ -101,72 +106,42 @@ class MrpCampaignCreator(models.Model):
         if not selected:
             return
 
-        grouped = {}
+        target_values = []
         for sol in selected:
             end_product = self._get_end_product_for_sol(sol)
-            if not end_product:
+            promised_qty = sol.product_uom_qty - self._compute_allocated_qty(sol)
+            if not end_product or promised_qty <= 0:
                 continue
-            key = (end_product, sol.order_id.id)
-            if key not in grouped:
-                grouped[key] = []
-            grouped[key].append(sol)
-
-        for (end_product, _order_id), sols in grouped.items():
-            sol = sols[0]
-            bom = self.env["mrp.bom"]._bom_find(end_product).get(end_product)
-
-            demand = campaign.demand_line_ids.filtered(
-                lambda d, ep=end_product, so_id=sol.order_id.id: (
-                    d.product_id == ep and d.sale_order_line_id.order_id.id == so_id
-                )
+            demand = self._get_or_create_billing_demand(campaign, end_product, sol)
+            target_values.append(
+                {
+                    "demand_id": demand.id,
+                    "target_id": sol.id,
+                    "promised_qty": promised_qty,
+                }
             )
-            if not demand:
-                demand = self.env["mrp.campaign.demand"].create(
-                    {
-                        "campaign_id": campaign.id,
-                        "product_id": end_product.id,
-                        "bom_id": bom.id if bom else False,
-                        "sale_order_line_id": sol.id,
-                    }
-                )
-                target_values = []
-                for s in sols:
-                    allocated = self._compute_allocated_qty(s)
-                    promised_qty = max(s.product_uom_qty - allocated, 0.0)
-                    if promised_qty <= 0:
-                        continue
-                    target_values.append(
-                        {
-                            "demand_id": demand.id,
-                            "workflow_type": "production_billing",
-                            "target_id": s.id,
-                            "promised_qty": promised_qty,
-                        }
-                    )
-                if target_values:
-                    self.env["mrp.campaign.demand.target"].create(target_values)
-            else:
-                existing_target_sol_ids = set(demand.target_ids.mapped("target_id").ids)
-                new_sols = sols.filtered(
-                    lambda s, existing=existing_target_sol_ids: s.id not in existing
-                )
-                if new_sols:
-                    target_values = []
-                    for s in new_sols:
-                        allocated = self._compute_allocated_qty(s)
-                        promised_qty = max(s.product_uom_qty - allocated, 0.0)
-                        if promised_qty <= 0:
-                            continue
-                        target_values.append(
-                            {
-                                "demand_id": demand.id,
-                                "workflow_type": "production_billing",
-                                "target_id": s.id,
-                                "promised_qty": promised_qty,
-                            }
-                        )
-                    if target_values:
-                        self.env["mrp.campaign.demand.target"].create(target_values)
+        self.env["mrp.campaign.demand.target"].create(target_values)
+
+    def _get_or_create_billing_demand(
+        self,
+        campaign: MrpCampaign,
+        end_product: ProductProduct,
+        sol: SaleOrderLine,
+    ) -> MrpCampaignDemand:
+        """Return the campaign's demand for this line. A demand bills a single line."""
+        demand = campaign.demand_line_ids.filtered(
+            lambda d: d.product_id == end_product and d.sale_order_line_id == sol
+        )[:1]
+        if demand:
+            return demand
+        bom = self.env["mrp.bom"]._bom_find(end_product).get(end_product)
+        return self.env["mrp.campaign.demand"].create(
+            {
+                "campaign_id": campaign.id,
+                "product_id": end_product.id,
+                "bom_id": bom.id if bom else False,
+            }
+        )
 
     def _compute_allocated_qty(self, sol):
         """Compute already allocated qty for SOL in production_billing workflow."""

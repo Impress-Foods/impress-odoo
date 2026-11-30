@@ -652,3 +652,56 @@ class CampaignBillingCase(TransactionCase):
             .mapped("promised_qty")
         )
         self.assertEqual(allocated, 10.0)
+
+    def _add_to_campaign(self, campaign, sols):
+        wizard = self.create_wizard.with_context(
+            default_campaign_id=campaign.id
+        ).create({})
+        wizard.selected_line_ids = json.dumps(sols.ids)
+        wizard.process_wizard()
+
+    def _create_billing_campaign(self):
+        return self.env["mrp.campaign"].create(
+            {
+                "product_id": self.bulk_material.id,
+                "workflow_type": "production_billing",
+            }
+        )
+
+    def test_add_increased_line_to_existing_demand(self):
+        """A line whose quantity grew reuses its demand for the remainder."""
+        campaign = self._create_billing_campaign()
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        self._add_to_campaign(campaign, sol)
+        sol.product_uom_qty = 15.0
+        self._add_to_campaign(campaign, sol)
+        self.assertEqual(len(campaign.demand_line_ids), 1)
+        self.assertEqual(campaign.demand_line_ids.target_qty, 15.0)
+
+    def test_fully_allocated_line_adds_nothing(self):
+        campaign = self._create_billing_campaign()
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        self._add_to_campaign(campaign, sol)
+        self._add_to_campaign(campaign, sol)
+        self.assertEqual(len(campaign.demand_line_ids.target_ids), 1)
+        other_campaign = self._create_billing_campaign()
+        self._add_to_campaign(other_campaign, sol)
+        self.assertFalse(other_campaign.demand_line_ids)
+
+    def test_two_lines_of_same_order(self):
+        """Each sale line gets its own demand, together or one after the other."""
+        for together in (True, False):
+            with self.subTest(together=together):
+                campaign = self._create_billing_campaign()
+                order = self._create_sale_order(self.billing_product, 10.0)
+                first = order.order_line
+                second = first.copy({"order_id": order.id, "product_uom_qty": 5.0})
+                batches = [first | second] if together else [first, second]
+                for sols in batches:
+                    self._add_to_campaign(campaign, sols)
+                self.assertEqual(
+                    campaign.demand_line_ids.sale_order_line_id, first | second
+                )
+                self.assertEqual(
+                    sorted(campaign.demand_line_ids.mapped("target_qty")), [5.0, 10.0]
+                )

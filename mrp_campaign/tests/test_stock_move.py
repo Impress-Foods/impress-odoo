@@ -1,4 +1,4 @@
-from .test_common import CampaignCase
+from .test_common import CampaignCase, CampaignDirectCase
 
 
 class TestStockMove(CampaignCase):
@@ -142,3 +142,123 @@ class TestStockMove(CampaignCase):
         )
 
         self.assertEqual(move._get_qty_to_fulfill(), 0)
+
+
+class TestStockMoveSplit(CampaignDirectCase):
+    def _create_promised_move(self, promises, qty=10.0, uom=None):
+        product = self.int_prod_x_red
+        move = self.env["stock.move"].create(
+            {
+                "product_id": product.id,
+                "product_uom_qty": qty,
+                "product_uom": (uom or product.uom_id).id,
+                "location_id": self.stock_location.id,
+                "location_dest_id": self.env.ref("stock.stock_location_customers").id,
+            }
+        )
+        move._action_confirm(merge=False)
+        campaign = self.create_campaign(self.bulk_material)
+        demand = self.env["mrp.campaign.demand"].create(
+            {"product_id": product.id, "campaign_id": campaign.id}
+        )
+        for promise in promises:
+            self.env["mrp.campaign.demand.target"].create(
+                {
+                    "demand_id": demand.id,
+                    "target_id": move.id,
+                    "promised_qty": promise,
+                }
+            )
+        return move, demand
+
+    def _split_move(self, move, qty):
+        new_move = self.env["stock.move"].create(move._split(qty))
+        new_move._action_confirm(merge=False)
+        return new_move
+
+    def _get_promised(self, move):
+        return sum(
+            self.env["mrp.campaign.demand.target"]
+            .search([("target_model", "=", "stock.move"), ("target_id", "=", move.id)])
+            .mapped("promised_qty")
+        )
+
+    def test_split_moves_full_promise(self):
+        move, demand = self._create_promised_move([10.0])
+        backorder = self._split_move(move, 6.0)
+        self.assertEqual(self._get_promised(move), 4.0)
+        self.assertEqual(self._get_promised(backorder), 6.0)
+        self.assertEqual(backorder._get_qty_to_fulfill(), 0.0)
+        self.assertEqual(demand.target_qty, 10.0)
+
+    def test_split_moves_only_excess_promise(self):
+        move, demand = self._create_promised_move([6.0])
+        backorder = self._split_move(move, 6.0)
+        self.assertEqual(self._get_promised(move), 4.0)
+        self.assertEqual(backorder._get_qty_to_fulfill(), 4.0)
+        self.assertEqual(demand.target_qty, 6.0)
+
+    def test_split_keeps_covered_promise(self):
+        move, _demand = self._create_promised_move([3.0])
+        backorder = self._split_move(move, 6.0)
+        self.assertEqual(self._get_promised(move), 3.0)
+        self.assertEqual(self._get_promised(backorder), 0.0)
+
+    def test_split_across_targets_moves_latest_first(self):
+        move, demand = self._create_promised_move([5.0, 5.0])
+        first, second = demand.target_ids.sorted("id")
+        backorder = self._split_move(move, 6.0)
+        self.assertEqual(second.target_id, backorder.id)
+        self.assertEqual(first.promised_qty, 4.0)
+        self.assertEqual(self._get_promised(backorder), 6.0)
+        self.assertEqual(demand.target_qty, 10.0)
+
+    def test_split_chain(self):
+        move, demand = self._create_promised_move([10.0])
+        backorder = self._split_move(move, 6.0)
+        second_backorder = self._split_move(backorder, 2.0)
+        self.assertEqual(self._get_promised(backorder), 4.0)
+        self.assertEqual(self._get_promised(second_backorder), 2.0)
+        self.assertEqual(demand.target_qty, 10.0)
+
+    def test_split_without_promise(self):
+        move, _demand = self._create_promised_move([])
+        backorder = self._split_move(move, 6.0)
+        self.assertEqual(backorder._get_qty_to_fulfill(), 6.0)
+
+    def test_split_converts_promise_when_uom_changes(self):
+        dozen = self.env.ref("uom.product_uom_dozen")
+        move, _demand = self._create_promised_move([1.0], qty=1.0, uom=dozen)
+        # 5 units cannot be expressed exactly in dozens: core falls back to units.
+        backorder = self._split_move(move, 5.0)
+        self.assertEqual(backorder.product_uom, self.int_prod_x_red.uom_id)
+        self.assertAlmostEqual(self._get_promised(backorder), 5.0, places=1)
+
+    def test_copy_of_split_move_does_not_take_promise(self):
+        move, _demand = self._create_promised_move([10.0])
+        backorder = self._split_move(move, 6.0)
+        self.assertFalse(backorder.copy().campaign_split_from_id)
+
+    def test_partial_delivery_by_stock_user(self):
+        """Validating a delivery requires no campaign access."""
+        move, demand = self._create_promised_move([10.0])
+        self.env["stock.quant"]._update_available_quantity(
+            move.product_id, self.stock_location, 4.0
+        )
+        user = self.env["res.users"].create(
+            {
+                "name": "Stock only",
+                "login": "campaign_stock_only",
+                "group_ids": [(6, 0, [self.env.ref("stock.group_stock_user").id])],
+            }
+        )
+        move.quantity = 4.0
+        move.picked = True
+        move.with_user(user)._action_done()
+        backorder = self.env["stock.move"].search(
+            [("campaign_split_from_id", "=", move.id)]
+        )
+        self.assertEqual(move.state, "done")
+        self.assertEqual(backorder.product_uom_qty, 6.0)
+        self.assertEqual(self._get_promised(backorder), 6.0)
+        self.assertEqual(demand.target_qty, 10.0)
