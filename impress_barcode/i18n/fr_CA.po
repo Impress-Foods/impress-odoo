@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e-20240710\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-02-03 20:53+0000\n"
-"PO-Revision-Date: 2026-08-18 17:19+0000\n"
+"PO-Revision-Date: 2026-11-30 17:31+0000\n"
 "Last-Translator: admin <cparadis@impressfoods.com>\n"
 "Language-Team: French (Canada) <http://translate.impressfoods.ca/projects/"
 "impress-odoo/impress_barcode/fr_CA/>\n"
@@ -34,7 +34,7 @@ msgstr "ID"
 #. odoo-javascript
 #: code:addons/impress_barcode/static/src/models/barcode_picking_model.js:0
 msgid "Lot not found"
-msgstr ""
+msgstr "Lot introuvable"
 
 #. module: impress_barcode
 #. odoo-javascript
@@ -62,13 +62,13 @@ msgstr "Mouvement de stock"
 #. odoo-javascript
 #: code:addons/impress_barcode/static/src/models/barcode_picking_model.js:0
 msgid "The lot %s could not be verified. Please scan it again."
-msgstr ""
+msgstr "Le lot %s n'a pas pu être vérifié. Veuillez le scanner de nouveau."
 
 #. module: impress_barcode
 #. odoo-javascript
 #: code:addons/impress_barcode/static/src/models/barcode_picking_model.js:0
 msgid "The lot %s doesn't exist for this product."
-msgstr ""
+msgstr "Le lot %s n'existe pas pour ce produit."
 
 #. module: impress_barcode
 #: model:ir.model,name:impress_barcode.model_stock_picking
