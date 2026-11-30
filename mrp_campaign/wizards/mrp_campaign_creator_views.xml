@@ -15,6 +15,7 @@
                         </group>
                         <group>
                             <field name="planned_date" required="not campaign_id" />
+                            <field name="date_from" />
                         </group>
                     </group>
                     <field

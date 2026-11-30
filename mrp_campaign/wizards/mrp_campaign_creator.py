@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, time
 
 from odoo import api, fields, models
 from odoo.fields import Domain
@@ -13,6 +14,11 @@ class MrpCampaignCreator(models.Model):
         domain="[('product_tmpl_id.is_campaign_anchor', '=', True)]",
     )
     planned_date = fields.Date(default=lambda self: fields.Date.today())
+    date_from = fields.Date(
+        string="Sources From",
+        default=lambda self: fields.Date.subtract(fields.Date.today(), days=90),
+        help="Hide the sources dated before this day. Clear it to show all of them.",
+    )
     campaign_id = fields.Many2one("mrp.campaign")
 
     workflow_type = fields.Selection([("direct", "Direct")])
@@ -39,6 +45,7 @@ class MrpCampaignCreator(models.Model):
                 {
                     "product_id": res["product_id"],
                     "workflow_type": res["workflow_type"],
+                    "date_from": res.get("date_from"),
                 }
             )
             available_lines = temp_wizard._get_available_lines()
@@ -51,6 +58,12 @@ class MrpCampaignCreator(models.Model):
         self.ensure_one()
         self.available_lines = json.dumps(self._get_available_lines())
         self.selected_line_ids = "[]"
+
+    @api.onchange("date_from")
+    def _onchange_date_from(self) -> None:
+        """Unlike a product change, the selection stays valid: keep it."""
+        self.ensure_one()
+        self.available_lines = json.dumps(self._get_available_lines())
 
     # -------------------------------------------------------------------------
     # SOURCES (hooks for workflow bridges)
@@ -73,6 +86,22 @@ class MrpCampaignCreator(models.Model):
                 Domain("sale_line_id", "!=", False)
                 | Domain("picking_id.picking_type_code", "=", "outgoing")
             )
+        )
+
+    def _get_source_date_domain(self, start: datetime) -> Domain:
+        """Domain of the sources dated from start on. Only used for display."""
+        return Domain("date_deadline", ">=", start) | (
+            Domain("date_deadline", "=", False) & Domain("date", ">=", start)
+        )
+
+    def _get_display_domain(self) -> Domain:
+        """Selected sources stay displayed, whatever their date."""
+        self.ensure_one()
+        if not self.date_from:
+            return Domain.TRUE
+        start = datetime.combine(self.date_from, time.min)
+        return self._get_source_date_domain(start) | Domain(
+            "id", "in", self._get_selected_ids()
         )
 
     def _filter_sources(self, sources: models.Model) -> models.Model:
@@ -98,25 +127,29 @@ class MrpCampaignCreator(models.Model):
             for move in sources
         ]
 
-    def _get_valid_sources(self) -> models.Model:
+    def _get_valid_sources(self, extra_domain: Domain = Domain.TRUE) -> models.Model:
         """Sources of the workflow that still have a quantity to plan."""
         self.ensure_one()
         source_model = self.env[self._get_source_model()]
         if not self.product_id:
             return source_model
-        sources = self._filter_sources(source_model.search(self._get_source_domain()))
+        sources = self._filter_sources(
+            source_model.search(self._get_source_domain() & extra_domain)
+        )
         qty_by_source = self._get_remaining_qty_by_source(sources)
         return sources.filtered(lambda source: qty_by_source[source.id] > 0)
 
     def _get_available_lines(self) -> list[dict]:
         self.ensure_one()
-        sources = self._get_valid_sources()
+        sources = self._get_valid_sources(self._get_display_domain())
         qty_by_source = self._get_remaining_qty_by_source(sources)
         return self._prepare_available_lines(sources, qty_by_source)
 
+    def _get_selected_ids(self) -> list[int]:
+        return json.loads(self.selected_line_ids or "[]")
+
     def _get_selected_sources(self) -> models.Model:
-        selected_ids = set(json.loads(self.selected_line_ids or "[]"))
-        return self._get_valid_sources().filtered(lambda r: r.id in selected_ids)
+        return self._get_valid_sources(Domain("id", "in", self._get_selected_ids()))
 
     def _create_demands(self, campaign) -> None:
         if self.workflow_type == "direct":

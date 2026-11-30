@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from odoo import fields, models
 from odoo.fields import Domain
 
@@ -30,6 +32,11 @@ class MrpCampaignCreator(models.Model):
             & Domain("order_id.state", "=", "sale")
             & Domain("order_id.invoice_status", "!=", "invoiced")
         )
+
+    def _get_source_date_domain(self, start: datetime) -> Domain:
+        if self.workflow_type != "production_billing":
+            return super()._get_source_date_domain(start)
+        return Domain("order_id.date_order", ">=", start)
 
     def _filter_sources(self, sources: models.Model) -> models.Model:
         """Drop lines already delivered or invoiced in full.

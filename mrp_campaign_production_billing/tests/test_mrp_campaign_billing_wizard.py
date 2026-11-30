@@ -745,3 +745,17 @@ class CampaignBillingCase(TransactionCase):
         self.assertNotIn(sol.id, self._get_source_ids())
         campaign.state = "cancel"
         self.assertIn(sol.id, self._get_source_ids())
+
+    def test_date_from_filters_on_order_date(self):
+        old = self._create_sale_order(self.billing_product, 10.0)
+        on_date = self._create_sale_order(self.billing_product, 10.0)
+        old.date_order = "2026-03-09 23:59:59"
+        on_date.date_order = "2026-03-10 00:00:00"
+        wizard = self.create_wizard.create(
+            {"product_id": self.bulk_material.id, "date_from": "2026-03-10"}
+        )
+        lines = {line["id"] for line in wizard._get_available_lines()}
+        self.assertEqual(lines, set(on_date.order_line.ids))
+        wizard.date_from = False
+        lines = {line["id"] for line in wizard._get_available_lines()}
+        self.assertEqual(lines, set((old | on_date).order_line.ids))
