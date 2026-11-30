@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 
 class MrpCampaignDemandTarget(models.Model):
@@ -29,6 +30,32 @@ class MrpCampaignDemandTarget(models.Model):
         compute="_compute_is_fully_planned",
         store=True,
     )
+
+    @api.model
+    def _get_active_domain(self, sources: models.Model) -> Domain:
+        """Targets that hold a quantity of the sources.
+
+        Cancelled campaigns will not produce anything, so they release theirs.
+        """
+        return (
+            Domain("target_model", "=", sources._name)
+            & Domain("target_id", "in", sources.ids)
+            & (
+                Domain("demand_id.campaign_id", "=", False)
+                | Domain("demand_id.campaign_id.state", "!=", "cancel")
+            )
+        )
+
+    @api.model
+    def _get_promised_qty_by_source(self, sources: models.Model) -> dict[int, float]:
+        """Sudo: promises of other companies hold the quantity as well."""
+        return dict(
+            self.sudo()._read_group(
+                self._get_active_domain(sources),
+                groupby=["target_id"],
+                aggregates=["promised_qty:sum"],
+            )
+        )
 
     def _get_target(self) -> models.Model:
         self.ensure_one()

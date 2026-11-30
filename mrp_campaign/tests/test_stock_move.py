@@ -262,3 +262,36 @@ class TestStockMoveSplit(CampaignDirectCase):
         self.assertEqual(backorder.product_uom_qty, 6.0)
         self.assertEqual(self._get_promised(backorder), 6.0)
         self.assertEqual(demand.target_qty, 10.0)
+
+    def test_cancelled_campaign_releases_promise(self):
+        move, demand = self._create_promised_move([10.0])
+        self.assertEqual(move._get_qty_to_fulfill(), 0.0)
+        demand.campaign_id.state = "cancel"
+        self.assertEqual(move._get_qty_to_fulfill(), 10.0)
+
+    def test_promise_without_campaign_is_active(self):
+        move, demand = self._create_promised_move([10.0])
+        demand.campaign_id = False
+        # Without campaign there is no workflow: only the target model remains.
+        demand.target_ids.target_model = "stock.move"
+        self.assertEqual(move._get_qty_to_fulfill(), 0.0)
+
+    def test_split_ignores_cancelled_campaign(self):
+        """The live promise moves, even when a cancelled one is more recent."""
+        move, demand = self._create_promised_move([10.0])
+        cancelled = self.create_campaign(self.bulk_material)
+        cancelled_demand = self.env["mrp.campaign.demand"].create(
+            {"product_id": move.product_id.id, "campaign_id": cancelled.id}
+        )
+        self.env["mrp.campaign.demand.target"].create(
+            {
+                "demand_id": cancelled_demand.id,
+                "target_id": move.id,
+                "promised_qty": 10.0,
+            }
+        )
+        cancelled.state = "cancel"
+        backorder = self._split_move(move, 6.0)
+        self.assertEqual(backorder._get_qty_to_fulfill(), 0.0)
+        self.assertEqual(cancelled_demand.target_ids.target_id, move.id)
+        self.assertEqual(demand.target_qty, 10.0)

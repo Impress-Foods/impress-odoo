@@ -737,3 +737,11 @@ class CampaignBillingCase(TransactionCase):
         wizard = self.create_wizard.create({"product_id": self.bulk_material.id})
         line = next(x for x in wizard._get_available_lines() if x["id"] == sol.id)
         self.assertEqual(line["qty"], 10.0)
+
+    def test_cancelled_campaign_releases_line(self):
+        campaign = self._create_billing_campaign()
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        self._add_to_campaign(campaign, sol)
+        self.assertNotIn(sol.id, self._get_source_ids())
+        campaign.state = "cancel"
+        self.assertIn(sol.id, self._get_source_ids())

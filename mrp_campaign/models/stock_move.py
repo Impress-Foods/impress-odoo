@@ -1,5 +1,4 @@
 from odoo import api, fields, models
-from odoo.fields import Domain
 
 from odoo.addons.stock.models.stock_move import StockMove as StockMoveBase
 
@@ -39,19 +38,13 @@ class StockMove(models.Model):
         return vals_list
 
     def _get_campaign_targets(self):
-        """Targets promised on this move.
+        """Active targets promised on this move.
 
         Sudo: transfers are validated by users without manufacturing access.
         """
         self.ensure_one()
-        return (
-            self.env["mrp.campaign.demand.target"]
-            .sudo()
-            .search(
-                Domain("target_model", "=", "stock.move")
-                & Domain("target_id", "=", self.id)
-            )
-        )
+        targets = self.env["mrp.campaign.demand.target"].sudo()
+        return targets.search(targets._get_active_domain(self))
 
     def _take_excess_campaign_promises(self) -> None:
         """Take over the promises the origin move can no longer cover.
@@ -97,30 +90,12 @@ class StockMove(models.Model):
 
         Returns a dict mapping move_id -> qty_to_fulfill (product_uom_qty - promised).
         """
-        result = {m.id: m.product_uom_qty for m in moves}
-
-        if not moves:
-            return result
-
-        domain = Domain("target_model", "=", "stock.move") & Domain(
-            "target_id", "in", moves.ids
+        promised = self.env["mrp.campaign.demand.target"]._get_promised_qty_by_source(
+            moves
         )
-
-        # returns [(target_id, promised_qty)]
-        groups = self.env["mrp.campaign.demand.target"]._read_group(
-            domain=domain,
-            groupby=["target_id"],
-            aggregates=["promised_qty:sum"],
-            order="target_id",
-        )
-
-        for group in groups:
-            target_id = group[0]
-            if isinstance(target_id, list | tuple):
-                target_id = target_id[0]
-            if target_id in result:
-                result[target_id] -= group[1]
-        return result
+        return {
+            move.id: move.product_uom_qty - promised.get(move.id, 0.0) for move in moves
+        }
 
     def _get_qty_to_fulfill(self) -> float:
         self.ensure_one()

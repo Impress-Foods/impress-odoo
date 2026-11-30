@@ -49,15 +49,8 @@ class MrpCampaignCreator(models.Model):
     def _get_remaining_qty_by_source(self, sources: models.Model) -> dict[int, float]:
         if self.workflow_type != "production_billing":
             return super()._get_remaining_qty_by_source(sources)
-        allocated = dict(
-            self.env["mrp.campaign.demand.target"]
-            .sudo()
-            ._read_group(
-                Domain("target_model", "=", "sale.order.line")
-                & Domain("target_id", "in", sources.ids),
-                groupby=["target_id"],
-                aggregates=["promised_qty:sum"],
-            )
+        allocated = self.env["mrp.campaign.demand.target"]._get_promised_qty_by_source(
+            sources
         )
         return {
             sol.id: sol.product_uom_qty - allocated.get(sol.id, 0.0) for sol in sources
