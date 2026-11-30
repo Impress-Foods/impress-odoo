@@ -487,6 +487,7 @@ msgstr "Direct"
 #: model:ir.model.fields,field_description:mrp_campaign.field_product_template__display_name
 #: model:ir.model.fields,field_description:mrp_campaign.field_report_mrp_campaign_report_mrp_campaign_document__display_name
 #: model:ir.model.fields,field_description:mrp_campaign.field_stock_move__display_name
+#: model:ir.model.fields,field_description:mrp_campaign.field_stock_rule__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -547,6 +548,11 @@ msgid "Has Message"
 msgstr "A un message"
 
 #. module: mrp_campaign
+#: model:ir.model.fields,help:mrp_campaign.field_mrp_campaign_wizard_creator__date_from
+msgid "Hide the sources dated before this day. Clear it to show all of them."
+msgstr ""
+
+#. module: mrp_campaign
 #: model:ir.model.fields,field_description:mrp_campaign.field_mrp_bom__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_mrp_campaign__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_mrp_campaign_demand__id
@@ -560,6 +566,7 @@ msgstr "A un message"
 #: model:ir.model.fields,field_description:mrp_campaign.field_product_template__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_report_mrp_campaign_report_mrp_campaign_document__id
 #: model:ir.model.fields,field_description:mrp_campaign.field_stock_move__id
+#: model:ir.model.fields,field_description:mrp_campaign.field_stock_rule__id
 msgid "ID"
 msgstr "ID"
 
@@ -777,6 +784,11 @@ msgstr "Messages"
 #: code:addons/mrp_campaign/static/src/components/campaign_partition/campaign_node/campaign_node.xml:0
 msgid "Min"
 msgstr "Minimum"
+
+#. module: mrp_campaign
+#: model:ir.model.fields,help:mrp_campaign.field_stock_move__campaign_split_from_id
+msgid "Move this one was split from while promised to a campaign."
+msgstr ""
 
 #. module: mrp_campaign
 #: model:ir.actions.act_window,name:mrp_campaign.action_mrp_campaign_line
@@ -1094,6 +1106,13 @@ msgid "Source Document Model"
 msgstr "Modèle du document source"
 
 #. module: mrp_campaign
+#: model:ir.model.fields,field_description:mrp_campaign.field_mrp_campaign_wizard_creator__date_from
+#, fuzzy
+#| msgid "Source"
+msgid "Sources From"
+msgstr "Source"
+
+#. module: mrp_campaign
 #: model_terms:ir.ui.view,arch_db:mrp_campaign.view_mrp_campaign_form
 msgid "Split Campaign"
 msgstr "Fractionner la campagne"
@@ -1103,6 +1122,13 @@ msgstr "Fractionner la campagne"
 #: code:addons/mrp_campaign/models/mrp_campaign.py:0
 msgid "Split Campaign: %s"
 msgstr "Fractionner la campagne %s"
+
+#. module: mrp_campaign
+#: model:ir.model.fields,field_description:mrp_campaign.field_stock_move__campaign_split_from_id
+#, fuzzy
+#| msgid "Split Campaign"
+msgid "Split From (Campaign)"
+msgstr "Fractionner la campagne"
 
 #. module: mrp_campaign
 #: model:ir.model.fields.selection,name:mrp_campaign.selection__mrp_campaign_wizard_partition__partition_mode__split
@@ -1130,6 +1156,13 @@ msgstr ""
 #. module: mrp_campaign
 #: model:ir.model,name:mrp_campaign.model_stock_move
 msgid "Stock Move"
+msgstr "Mouvement de stock"
+
+#. module: mrp_campaign
+#: model:ir.model,name:mrp_campaign.model_stock_rule
+#, fuzzy
+#| msgid "Stock Move"
+msgid "Stock Rule"
 msgstr "Mouvement de stock"
 
 #. module: mrp_campaign
