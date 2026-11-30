@@ -652,3 +652,110 @@ class CampaignBillingCase(TransactionCase):
             .mapped("promised_qty")
         )
         self.assertEqual(allocated, 10.0)
+
+    def _add_to_campaign(self, campaign, sols):
+        wizard = self.create_wizard.with_context(
+            default_campaign_id=campaign.id
+        ).create({})
+        wizard.selected_line_ids = json.dumps(sols.ids)
+        wizard.process_wizard()
+
+    def _create_billing_campaign(self):
+        return self.env["mrp.campaign"].create(
+            {
+                "product_id": self.bulk_material.id,
+                "workflow_type": "production_billing",
+            }
+        )
+
+    def test_add_increased_line_to_existing_demand(self):
+        """A line whose quantity grew reuses its demand for the remainder."""
+        campaign = self._create_billing_campaign()
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        self._add_to_campaign(campaign, sol)
+        sol.product_uom_qty = 15.0
+        self._add_to_campaign(campaign, sol)
+        self.assertEqual(len(campaign.demand_line_ids), 1)
+        self.assertEqual(campaign.demand_line_ids.target_qty, 15.0)
+
+    def test_fully_allocated_line_adds_nothing(self):
+        campaign = self._create_billing_campaign()
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        self._add_to_campaign(campaign, sol)
+        self._add_to_campaign(campaign, sol)
+        self.assertEqual(len(campaign.demand_line_ids.target_ids), 1)
+        other_campaign = self._create_billing_campaign()
+        self._add_to_campaign(other_campaign, sol)
+        self.assertFalse(other_campaign.demand_line_ids)
+
+    def test_two_lines_of_same_order(self):
+        """Each sale line gets its own demand, together or one after the other."""
+        for together in (True, False):
+            with self.subTest(together=together):
+                campaign = self._create_billing_campaign()
+                order = self._create_sale_order(self.billing_product, 10.0)
+                first = order.order_line
+                second = first.copy({"order_id": order.id, "product_uom_qty": 5.0})
+                batches = [first | second] if together else [first, second]
+                for sols in batches:
+                    self._add_to_campaign(campaign, sols)
+                self.assertEqual(
+                    campaign.demand_line_ids.sale_order_line_id, first | second
+                )
+                self.assertEqual(
+                    sorted(campaign.demand_line_ids.mapped("target_qty")), [5.0, 10.0]
+                )
+
+    def _get_source_ids(self):
+        wizard = self.create_wizard.create({"product_id": self.bulk_material.id})
+        available_ids = {line["id"] for line in wizard._get_available_lines()}
+        self.assertLessEqual(available_ids, set(wizard._get_valid_sources().ids))
+        return available_ids
+
+    def test_unconfirmed_orders_are_not_sources(self):
+        for state in ("draft", "sent", "cancel"):
+            with self.subTest(state=state):
+                sol = self._create_sale_order(self.billing_product, 10.0).order_line
+                self.assertIn(sol.id, self._get_source_ids())
+                sol.order_id.state = state
+                self.assertNotIn(sol.id, self._get_source_ids())
+
+    def test_finished_line_of_open_order_is_not_a_source(self):
+        for field in ("qty_delivered", "qty_invoiced"):
+            with self.subTest(field=field):
+                order = self._create_sale_order(self.billing_product, 10.0)
+                finished = order.order_line
+                pending = finished.copy({"order_id": order.id})
+                finished[field] = 10.0
+                source_ids = self._get_source_ids()
+                self.assertNotIn(finished.id, source_ids)
+                self.assertIn(pending.id, source_ids)
+
+    def test_partly_delivered_line_keeps_full_quantity(self):
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        sol.qty_delivered = 8.0
+        wizard = self.create_wizard.create({"product_id": self.bulk_material.id})
+        line = next(x for x in wizard._get_available_lines() if x["id"] == sol.id)
+        self.assertEqual(line["qty"], 10.0)
+
+    def test_cancelled_campaign_releases_line(self):
+        campaign = self._create_billing_campaign()
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        self._add_to_campaign(campaign, sol)
+        self.assertNotIn(sol.id, self._get_source_ids())
+        campaign.state = "cancel"
+        self.assertIn(sol.id, self._get_source_ids())
+
+    def test_date_from_filters_on_order_date(self):
+        old = self._create_sale_order(self.billing_product, 10.0)
+        on_date = self._create_sale_order(self.billing_product, 10.0)
+        old.date_order = "2026-03-09 23:59:59"
+        on_date.date_order = "2026-03-10 00:00:00"
+        wizard = self.create_wizard.create(
+            {"product_id": self.bulk_material.id, "date_from": "2026-03-10"}
+        )
+        lines = {line["id"] for line in wizard._get_available_lines()}
+        self.assertEqual(lines, set(on_date.order_line.ids))
+        wizard.date_from = False
+        lines = {line["id"] for line in wizard._get_available_lines()}
+        self.assertEqual(lines, set((old | on_date).order_line.ids))

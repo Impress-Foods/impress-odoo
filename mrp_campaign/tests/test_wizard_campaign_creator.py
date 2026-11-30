@@ -430,3 +430,158 @@ class TestMrpCampaignWizard(CampaignDirectCase):
         for item in available:
             if item["id"] == move2.id:
                 self.assertEqual(item["qty"], 10.0)
+
+    def _create_source_move(self, location, location_dest, **values):
+        move = self.env["stock.move"].create(
+            {
+                "product_id": self.int_prod_x_red.id,
+                "product_uom_qty": 10.0,
+                "location_id": location.id,
+                "location_dest_id": location_dest.id,
+                **values,
+            }
+        )
+        move._action_confirm(merge=False)
+        return move
+
+    def _create_sale_line(self):
+        order = self.env["sale.order"].create(
+            {"partner_id": self.env["res.partner"].create({"name": "Customer"}).id}
+        )
+        return self.env["sale.order.line"].create(
+            {
+                "order_id": order.id,
+                "product_id": self.int_prod_x_red.id,
+                "product_uom_qty": 10.0,
+            }
+        )
+
+    def _get_source_ids(self):
+        wizard = self.wizard_model.create({"product_id": self.bulk_material.id})
+        available_ids = {line["id"] for line in wizard._get_available_lines()}
+        self.assertLessEqual(available_ids, set(wizard._get_valid_sources().ids))
+        return available_ids
+
+    def test_cancelled_move_is_not_a_source(self):
+        customers = self.env.ref("stock.stock_location_customers")
+        move = self._create_source_move(
+            self.stock_location, customers, sale_line_id=self._create_sale_line().id
+        )
+        self.assertIn(move.id, self._get_source_ids())
+        move._action_cancel()
+        self.assertNotIn(move.id, self._get_source_ids())
+
+    def test_move_from_customer_is_not_a_source(self):
+        customers = self.env.ref("stock.stock_location_customers")
+        move = self._create_source_move(
+            customers, self.stock_location, sale_line_id=self._create_sale_line().id
+        )
+        self.assertFalse(move.origin_returned_move_id)
+        self.assertNotIn(move.id, self._get_source_ids())
+
+    def test_internal_pick_for_sale_is_a_source(self):
+        pack_location = self.env["stock.location"].create(
+            {"name": "Output", "usage": "internal"}
+        )
+        move = self._create_source_move(
+            self.stock_location,
+            pack_location,
+            sale_line_id=self._create_sale_line().id,
+        )
+        self.assertIn(move.id, self._get_source_ids())
+
+    def test_source_allocated_meanwhile_is_not_promised(self):
+        """Two wizards open on the same source must not promise it twice."""
+        customers = self.env.ref("stock.stock_location_customers")
+        move = self._create_source_move(
+            self.stock_location, customers, sale_line_id=self._create_sale_line().id
+        )
+        first, second = (
+            self.wizard_model.create(
+                {
+                    "product_id": self.bulk_material.id,
+                    "selected_line_ids": json.dumps([move.id]),
+                }
+            )
+            for _index in range(2)
+        )
+        first.process_wizard()
+        action = second.process_wizard()
+        campaign = self.env["mrp.campaign"].browse(action["res_id"])
+        self.assertFalse(campaign.demand_line_ids)
+        self.assertEqual(move._get_qty_to_fulfill(), 0.0)
+
+    def _create_dated_move(self, deadline, date=None):
+        move = self._create_source_move(
+            self.stock_location,
+            self.env.ref("stock.stock_location_customers"),
+            sale_line_id=self._create_sale_line().id,
+        )
+        move.date_deadline = deadline
+        if date:
+            move.date = date
+        return move
+
+    def _get_displayed_ids(self, **values):
+        wizard = self.wizard_model.create(
+            {"product_id": self.bulk_material.id, **values}
+        )
+        return {line["id"] for line in wizard._get_available_lines()}
+
+    def test_date_from_default(self):
+        wizard = self.wizard_model.create({"product_id": self.bulk_material.id})
+        self.assertEqual(
+            wizard.date_from, fields.Date.subtract(fields.Date.today(), days=90)
+        )
+
+    def test_date_from_boundary(self):
+        before = self._create_dated_move("2026-03-09 23:59:59")
+        on_date = self._create_dated_move("2026-03-10 00:00:00")
+        displayed = self._get_displayed_ids(date_from="2026-03-10")
+        self.assertNotIn(before.id, displayed)
+        self.assertIn(on_date.id, displayed)
+
+    def test_date_from_falls_back_on_move_date(self):
+        old = self._create_dated_move(False, date="2026-03-09 12:00:00")
+        recent = self._create_dated_move(False, date="2026-03-10 12:00:00")
+        # The deadline wins over an old scheduled date
+        late = self._create_dated_move("2026-03-11 00:00:00", "2026-01-01 00:00:00")
+        displayed = self._get_displayed_ids(date_from="2026-03-10")
+        self.assertNotIn(old.id, displayed)
+        self.assertLessEqual({recent.id, late.id}, displayed)
+
+    def test_date_from_cleared_shows_everything(self):
+        old = self._create_dated_move("2020-01-01 00:00:00")
+        self.assertNotIn(old.id, self._get_displayed_ids())
+        self.assertIn(old.id, self._get_displayed_ids(date_from=False))
+
+    def test_date_from_change_keeps_selection(self):
+        old = self._create_dated_move("2020-01-01 00:00:00")
+        other = self._create_dated_move("2020-01-01 00:00:00")
+        wizard = self.wizard_model.create(
+            {
+                "product_id": self.bulk_material.id,
+                "date_from": False,
+                "selected_line_ids": json.dumps([old.id]),
+            }
+        )
+        wizard.date_from = "2026-03-10"
+        wizard._onchange_date_from()
+        self.assertEqual(json.loads(wizard.selected_line_ids), [old.id])
+        displayed = {line["id"] for line in json.loads(wizard.available_lines)}
+        self.assertIn(old.id, displayed)
+        self.assertNotIn(other.id, displayed)
+        action = wizard.process_wizard()
+        campaign = self.env["mrp.campaign"].browse(action["res_id"])
+        self.assertEqual(campaign.demand_line_ids.target_ids.target_id, old.id)
+
+    def test_date_from_applies_on_opening(self):
+        """Lines loaded by default_get are filtered as well."""
+        old = self._create_dated_move("2020-01-01 00:00:00")
+        recent = self._create_dated_move(fields.Datetime.now())
+        values = self.wizard_model.with_context(
+            default_product_id=self.bulk_material.id
+        ).default_get(["product_id", "workflow_type", "date_from", "available_lines"])
+        displayed = {line["id"] for line in json.loads(values["available_lines"])}
+        self.assertIn(recent.id, displayed)
+        self.assertNotIn(old.id, displayed)
