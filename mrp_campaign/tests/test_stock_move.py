@@ -295,3 +295,105 @@ class TestStockMoveSplit(CampaignDirectCase):
         self.assertEqual(backorder._get_qty_to_fulfill(), 0.0)
         self.assertEqual(cancelled_demand.target_ids.target_id, move.id)
         self.assertEqual(demand.target_qty, 10.0)
+
+
+class TestStockMovePush(CampaignDirectCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.warehouse = cls.env["stock.warehouse"].create(
+            {"name": "Two Steps", "code": "TWOS", "delivery_steps": "pick_ship"}
+        )
+        cls.product = cls.int_prod_x_red
+        cls.env["stock.quant"]._update_available_quantity(
+            cls.product, cls.warehouse.lot_stock_id, 100.0
+        )
+        cls.order = cls.env["sale.order"].create(
+            {
+                "partner_id": cls.env["res.partner"].create({"name": "Customer"}).id,
+                "warehouse_id": cls.warehouse.id,
+                "order_line": [
+                    (0, 0, {"product_id": cls.product.id, "product_uom_qty": 10.0})
+                ],
+            }
+        )
+        cls.order.action_confirm()
+        cls.pick = cls.order.order_line.move_ids
+        cls.campaign = cls.create_campaign(cls.bulk_material)
+        cls.demand = cls.env["mrp.campaign.demand"].create(
+            {"product_id": cls.product.id, "campaign_id": cls.campaign.id}
+        )
+
+    def _promise(self, qty):
+        return self.env["mrp.campaign.demand.target"].create(
+            {
+                "demand_id": self.demand.id,
+                "target_id": self.pick.id,
+                "promised_qty": qty,
+            }
+        )
+
+    def _process_move(self, move, qty):
+        move.quantity = qty
+        move.picked = True
+        move._action_done()
+
+    def _get_open_moves(self):
+        return self.order.order_line.move_ids.filtered(
+            lambda m: m.state not in ("done", "cancel")
+        )
+
+    def _get_remaining_qty(self):
+        moves = self._get_open_moves()
+        return sum(moves._get_qty_to_fulfill_by_moves(moves).values())
+
+    def test_push_carries_promise_to_delivery(self):
+        target = self._promise(10.0)
+        self._process_move(self.pick, 10.0)
+        delivery = self._get_open_moves()
+        self.assertEqual(delivery.location_dest_usage, "customer")
+        self.assertEqual(target.target_id, delivery.id)
+        self.assertEqual(self._get_remaining_qty(), 0.0)
+        self.assertEqual(self.demand.target_qty, 10.0)
+
+    def test_push_carries_partial_promise(self):
+        self._promise(6.0)
+        self._process_move(self.pick, 10.0)
+        self.assertEqual(self._get_remaining_qty(), 4.0)
+
+    def test_partial_picks_merged_in_one_delivery(self):
+        """Core merges the second delivery move in the first and unlinks it."""
+        self._promise(10.0)
+        self._process_move(self.pick, 4.0)
+        self.assertEqual(self._get_remaining_qty(), 0.0)
+        backorder = self._get_open_moves().filtered(
+            lambda m: m.location_dest_usage != "customer"
+        )
+        self._process_move(backorder, 6.0)
+        delivery = self._get_open_moves()
+        self.assertEqual(len(delivery), 1)
+        self.assertEqual(delivery.product_uom_qty, 10.0)
+        self.assertEqual(self._get_remaining_qty(), 0.0)
+        self.assertTrue(all(t._get_target().exists() for t in self.demand.target_ids))
+        self.assertEqual(self.demand.target_qty, 10.0)
+
+    def test_push_without_promise(self):
+        self._process_move(self.pick, 10.0)
+        self.assertEqual(self._get_remaining_qty(), 10.0)
+
+    def test_push_keeps_cancelled_campaign_promise(self):
+        target = self._promise(10.0)
+        self.campaign.state = "cancel"
+        self._process_move(self.pick, 10.0)
+        self.assertEqual(target.target_id, self.pick.id)
+        self.assertEqual(self._get_remaining_qty(), 10.0)
+
+    def test_push_carries_no_more_than_pushed(self):
+        """Without backorder, the promise on the abandoned quantity stays behind."""
+        self._promise(10.0)
+        self.pick.quantity = 4.0
+        self.pick.picked = True
+        self.pick._action_done(cancel_backorder=True)
+        delivery = self._get_open_moves()
+        self.assertEqual(delivery._get_qty_to_fulfill(), 0.0)
+        self.assertEqual(self.demand.target_qty, 10.0)

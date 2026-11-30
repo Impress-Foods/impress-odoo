@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 from odoo.addons.stock.models.stock_move import StockMove as StockMoveBase
 
@@ -47,42 +48,60 @@ class StockMove(models.Model):
         return targets.search(targets._get_active_domain(self))
 
     def _take_excess_campaign_promises(self) -> None:
-        """Take over the promises the origin move can no longer cover.
+        """Take over the promises the origin move can no longer cover."""
+        self.ensure_one()
+        origin = self.campaign_split_from_id
+        targets = origin._get_campaign_targets()
+        self._take_campaign_promises(
+            origin, sum(targets.mapped("promised_qty")) - origin.product_uom_qty
+        )
+
+    def _take_campaign_promises(self, origin: StockMoveBase, qty: float) -> None:
+        """Take over up to qty of the promises of origin, latest first.
 
         Promises are in the UoM of their move and stay on the same demand, so the
         total planned by the campaign does not change.
         """
         self.ensure_one()
-        origin = self.campaign_split_from_id
-        targets = origin._get_campaign_targets()
-        excess = min(
-            sum(targets.mapped("promised_qty")) - origin.product_uom_qty,
-            self.product_uom._compute_quantity(
-                self.product_uom_qty, origin.product_uom, round=False
-            ),
+        uom = origin.product_uom
+        qty = min(
+            qty,
+            self.product_uom._compute_quantity(self.product_uom_qty, uom, round=False),
         )
-        for target in targets.sorted("id", reverse=True):
-            if origin.product_uom.compare(excess, 0.0) <= 0:
+        for target in origin._get_campaign_targets().sorted("id", reverse=True):
+            if uom.compare(qty, 0.0) <= 0:
                 break
-            moved_qty = min(target.promised_qty, excess)
-            excess -= moved_qty
-            self._take_campaign_promise(target, moved_qty)
+            moved_qty = min(target.promised_qty, qty)
+            qty -= moved_qty
+            self._take_campaign_promise(target, moved_qty, uom)
 
-    def _take_campaign_promise(self, target, qty: float) -> None:
+    def _take_campaign_promise(self, target, qty: float, uom) -> None:
         self.ensure_one()
-        origin = self.campaign_split_from_id
         remaining_qty = target.promised_qty - qty
         values = {
             "target_id": self.id,
-            "promised_qty": origin.product_uom._compute_quantity(
+            "promised_qty": uom._compute_quantity(
                 qty, self.product_uom, rounding_method="HALF-UP"
             ),
         }
-        if origin.product_uom.compare(remaining_qty, 0.0) <= 0:
+        if uom.compare(remaining_qty, 0.0) <= 0:
             target.write(values)
         else:
             target.copy(values)
             target.promised_qty = remaining_qty
+
+    def _merge_moves_fields(self) -> dict:
+        """Extends stock.move._merge_moves_fields.
+
+        Core keeps the first move and unlinks the others, so it takes all their
+        promises. Merged moves always share the same UoM.
+        """
+        res = super()._merge_moves_fields()
+        self.env["mrp.campaign.demand.target"].sudo().search(
+            Domain("target_model", "=", "stock.move")
+            & Domain("target_id", "in", self[1:].ids)
+        ).write({"target_id": self[:1].id})
+        return res
 
     @api.model
     def _get_qty_to_fulfill_by_moves(self, moves) -> dict[int, float]:
