@@ -27,6 +27,12 @@ msgstr ""
 
 #. module: impress_barcode
 #. odoo-javascript
+#: code:addons/impress_barcode/static/src/models/barcode_picking_model.js:0
+msgid "Lot not found"
+msgstr ""
+
+#. module: impress_barcode
+#. odoo-javascript
 #: code:addons/impress_barcode/static/src/components/main.xml:0
 msgid "MISSING PRODUCT(S) -"
 msgstr ""
@@ -45,6 +51,18 @@ msgstr ""
 #. module: impress_barcode
 #: model:ir.model,name:impress_barcode.model_stock_move
 msgid "Stock Move"
+msgstr ""
+
+#. module: impress_barcode
+#. odoo-javascript
+#: code:addons/impress_barcode/static/src/models/barcode_picking_model.js:0
+msgid "The lot %s could not be verified. Please scan it again."
+msgstr ""
+
+#. module: impress_barcode
+#. odoo-javascript
+#: code:addons/impress_barcode/static/src/models/barcode_picking_model.js:0
+msgid "The lot %s doesn't exist for this product."
 msgstr ""
 
 #. module: impress_barcode
