@@ -1,6 +1,8 @@
 /** @odoo-module **/
 
+import {_t} from "@web/core/l10n/translation";
 import {patch} from "@web/core/utils/patch";
+import {rpc} from "@web/core/network/rpc";
 import BarcodePickingModel from "@stock_barcode/models/barcode_picking_model";
 
 patch(BarcodePickingModel.prototype, {
@@ -309,5 +311,108 @@ patch(BarcodePickingModel.prototype, {
             return false;
         }
         return super.lineCanBeSelected(...arguments);
+    },
+
+    // Extends BarcodePickingModel._processGs1Data (stock_barcode).
+    // The barcode cache is keyed by lot name and considers a name as fetched as
+    // soon as any product's lot has it (or its request was merely sent). A lot
+    // sharing its name with another product's lot can then be missed, leaving
+    // the line with a `lot_name` but no `lot_id`. Ask the server before trusting
+    // such a miss.
+    async _processGs1Data(data, filters) {
+        const result = await super._processGs1Data(...arguments);
+        const productId = filters?.["stock.lot"]?.product_id;
+        if (
+            data.type !== "lot" ||
+            !result?.lotName ||
+            !productId ||
+            !this.useExistingLots ||
+            this.cache.getRecord("product.product", productId).tracking === "none"
+        ) {
+            return result;
+        }
+        let lot = null;
+        try {
+            lot = await this._fetchLot(result.lotName, productId);
+        } catch (error) {
+            console.error(error);
+            // Returned rather than thrown: without a match, the base code would
+            // use the whole barcode as the name of a new lot.
+            return {
+                match: true,
+                lotError: _t(
+                    "The lot %s could not be verified. Please scan it again.",
+                    result.lotName
+                ),
+            };
+        }
+        if (lot) {
+            return {match: true, lot};
+        }
+        if (this._mustRejectUnknownLot()) {
+            return {
+                match: true,
+                lotError: _t(
+                    "The lot %s doesn't exist for this product.",
+                    result.lotName
+                ),
+            };
+        }
+        return result;
+    },
+
+    // In a manufacturing order, `canCreateNewLot` depends on the selected line
+    // instead of the scanned product, so it can't be used to reject a scan.
+    _mustRejectUnknownLot() {
+        return this.resModel !== "mrp.production" && !this.canCreateNewLot;
+    },
+
+    async _fetchLot(lotName, productId) {
+        const {context} = this._getMissingRecordsParams();
+        const {all} = this.getFetchFilters();
+        const records = await rpc("/stock_barcode/get_specific_barcode_data", {
+            barcodes_by_model: {"stock.lot": [lotName]},
+            domains_by_model: {
+                all: Object.entries(all).map(([field, values]) => [
+                    field,
+                    "in",
+                    values,
+                ]),
+                "stock.lot": [["product_id", "=", productId]],
+            },
+            context,
+        });
+        const lot = this._matchLot(records["stock.lot"] || [], lotName);
+        if (!lot) {
+            return null;
+        }
+        this.cache.setCache({"stock.lot": [lot]});
+        return this.cache.getRecord("stock.lot", lot.id);
+    },
+
+    // The server does a partial search on numeric names, so match them again.
+    // Leading zeros are only ignored when the scan can't be a new lot and
+    // designates a single existing one.
+    _matchLot(lots, lotName) {
+        const exactLot = lots.find((lot) => lot.name === lotName);
+        if (exactLot || !this._mustRejectUnknownLot() || !/^\d+$/.test(lotName)) {
+            return exactLot;
+        }
+        const unpad = (name) => name.replace(/^0+(?=\d)/, "");
+        const matches = lots.filter((lot) => unpad(lot.name) === unpad(lotName));
+        return matches.length === 1 ? matches[0] : undefined;
+    },
+
+    // Extends BarcodePickingModel._checkBarcode (stock_barcode): it is the first
+    // hook after the parsing, before any line or scan state is modified.
+    _checkBarcode(barcodeData) {
+        if (barcodeData.lotError) {
+            return {
+                error: true,
+                title: _t("Lot not found"),
+                message: barcodeData.lotError,
+            };
+        }
+        return super._checkBarcode(...arguments);
     },
 });

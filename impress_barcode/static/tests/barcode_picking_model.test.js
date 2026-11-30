@@ -3,11 +3,13 @@ import {
     defineModels,
     makeMockEnv,
     mountWithCleanup,
+    onRpc,
 } from "@web/../tests/web_test_helpers";
 import {mailModels} from "@mail/../tests/mail_test_helpers";
 import {Component, xml} from "@odoo/owl";
 import {user} from "@web/core/user";
 
+import {BarcodeObject} from "@stock_barcode/barcode_object";
 import BarcodePickingModel from "@stock_barcode/models/barcode_picking_model";
 
 defineModels(mailModels);
@@ -158,6 +160,7 @@ test("planned qty sums the demand of every move of a grouped line", async () => 
 });
 
 test("picking a new lot reassigns the remaining reservation", async () => {
+    onRpc("/stock_barcode/get_quants", () => ({records: {}}));
     const model = await makeModel();
     model.setData(makeBarcodeData());
 
@@ -187,6 +190,7 @@ test("picking a new lot reassigns the remaining reservation", async () => {
 });
 
 test("reassigned reservation survives a full page reload", async () => {
+    onRpc("/stock_barcode/get_quants", () => ({records: {}}));
     const env = await makeMockEnv();
 
     // Session 1: pick 1 unit of lot X, then 1 unit of lot Y on a 2-unit move.
@@ -278,4 +282,195 @@ test("no reservation is reassigned to a package line", async () => {
     model._stealSiblingReservation(packageLine);
     expect(packageLine.reserved_uom_qty).toBe(0);
     expect(donor.reserved_uom_qty).toBe(2);
+});
+
+// GS1 lot resolution
+
+const GTINS = {1: "00000000000017", 2: "00000000000024", 3: "00000000000031"};
+const SERVER_LOTS = [
+    {id: 5, name: "26123", product_id: 1},
+    {id: 6, name: "26123", product_id: 2},
+    {id: 7, name: "126123", product_id: 2},
+];
+
+function gs1Data(productId, lotName) {
+    return [
+        {type: "product", code: GTINS[productId], value: GTINS[productId]},
+        {type: "lot", code: lotName, value: lotName},
+    ];
+}
+
+// Mimics the server's partial match on numeric names.
+function mockLotServer({beforeReply} = {}) {
+    const requests = [];
+    onRpc("/stock_barcode/get_specific_barcode_data", async (request) => {
+        const {params} = await request.json();
+        requests.push(params);
+        if (beforeReply) {
+            await beforeReply(requests.length);
+        }
+        const names = params.barcodes_by_model["stock.lot"] || [];
+        const productLeaf = params.domains_by_model?.["stock.lot"]?.[0];
+        return {
+            "stock.lot": SERVER_LOTS.filter(
+                (lot) =>
+                    names.some((name) => lot.name.includes(String(Number(name)))) &&
+                    (!productLeaf || lot.product_id === productLeaf[2])
+            ),
+        };
+    });
+    return requests;
+}
+
+async function makeGs1Model({cachedLots = [], useCreateLots = false} = {}) {
+    const records = makeRecords();
+    Object.assign(records["stock.picking"][0], {
+        use_existing_lots: true,
+        use_create_lots: useCreateLots,
+        company_id: 1,
+    });
+    records["barcode.nomenclature"] = [{...NOMENCLATURE, is_gs1_nomenclature: true}];
+    const template = records["product.product"][0];
+    records["product.product"] = [1, 2, 3].map((id) => ({
+        ...template,
+        id,
+        barcode: GTINS[id],
+        tracking: id === 3 ? "none" : "lot",
+    }));
+    records["stock.lot"] = cachedLots;
+    const model = await makeModel();
+    model.setData(makeBarcodeData(records));
+    model.parser.parse_barcode = (barcode) => gs1Data(...barcode.split("|"));
+    return model;
+}
+
+// Same steps as `processBarcode`, up to the parsing.
+async function parse(model, productId, lotName) {
+    const barcode = `${productId}|${lotName}`;
+    const barcodeObject = new BarcodeObject(barcode);
+    await barcodeObject.setRecords();
+    await model._getMissingRecords();
+    return model._parseBarcode(barcode, model.getFetchFilters());
+}
+
+test("a lot is found when only another product's homonym is cached", async () => {
+    const requests = mockLotServer();
+    const model = await makeGs1Model({cachedLots: [SERVER_LOTS[0]]});
+    const data = await parse(model, 2, "26123");
+    expect(data.lot.id).toBe(6);
+    expect(data.lotName).toBe(undefined);
+    expect(requests.length).toBe(1);
+    expect(requests[0].domains_by_model).toEqual({
+        all: [["company_id", "in", [false, 1]]],
+        "stock.lot": [["product_id", "=", 2]],
+    });
+    expect(requests[0].context.allowed_company_ids).toEqual([1]);
+
+    // The lot is now cached.
+    expect((await parse(model, 2, "26123")).lot.id).toBe(6);
+    expect(requests.length).toBe(1);
+});
+
+test("a lot already cached for its product needs no request", async () => {
+    const requests = mockLotServer();
+    const model = await makeGs1Model({cachedLots: SERVER_LOTS.slice(0, 2)});
+    expect((await parse(model, 2, "26123")).lot.id).toBe(6);
+    expect(requests.length).toBe(0);
+});
+
+test("a lot is found when its name is still being fetched", async () => {
+    let reply = null;
+    const pending = new Promise((resolve) => {
+        reply = resolve;
+    });
+    mockLotServer({beforeReply: (count) => (count === 1 ? pending : undefined)});
+    const model = await makeGs1Model();
+    const first = parse(model, 1, "26123");
+    const second = await parse(model, 2, "26123");
+    expect(second.lot.id).toBe(6);
+    reply();
+    expect((await first).lot.id).toBe(5);
+});
+
+test("a lot is found after its first request failed", async () => {
+    mockLotServer({
+        beforeReply: (count) => {
+            if (count === 1) {
+                throw new Error("network");
+            }
+        },
+    });
+    const model = await makeGs1Model();
+    await expect(parse(model, 2, "26123")).rejects.toThrow();
+    expect((await parse(model, 2, "26123")).lot.id).toBe(6);
+});
+
+test("an unknown lot is rejected without touching the lines", async () => {
+    mockLotServer();
+    const model = await makeGs1Model();
+    const notifications = [];
+    model.notification = (message) => notifications.push(message);
+    const before = JSON.stringify(model.currentState.lines);
+    await model._processBarcode("1|9999");
+    expect(notifications).toEqual(["The lot 9999 doesn't exist for this product."]);
+    expect(JSON.stringify(model.currentState.lines)).toBe(before);
+    expect(model.linesToSave).toEqual([]);
+});
+
+for (const useCreateLots of [false, true]) {
+    test(`a failed check asks to rescan (create lots: ${useCreateLots})`, async () => {
+        mockLotServer({
+            beforeReply: () => {
+                throw new Error("network");
+            },
+        });
+        const model = await makeGs1Model({cachedLots: [SERVER_LOTS[0]], useCreateLots});
+        const notifications = [];
+        model.notification = (message) => notifications.push(message);
+        // A selected tracked line is what could turn the barcode into a lot name.
+        model.selectedLineVirtualId = model.pageLines[0].virtual_id;
+        await model._processBarcode("2|26123");
+        expect(notifications).toEqual([
+            "The lot 26123 could not be verified. Please scan it again.",
+        ]);
+        expect(model.linesToSave).toEqual([]);
+        expect(model.pageLines[0].lot_name).toBe(false);
+    });
+}
+
+test("an unknown lot is kept as a new lot name when creation is allowed", async () => {
+    mockLotServer();
+    const model = await makeGs1Model({useCreateLots: true});
+    const data = await parse(model, 2, "9999");
+    expect(data.lotName).toBe("9999");
+    expect(data.lotError).toBe(undefined);
+    // Leading zeros are significant for a new lot.
+    expect((await parse(model, 2, "026123")).lotName).toBe("026123");
+});
+
+test("leading zeros are tolerated but partial matches are not", async () => {
+    mockLotServer();
+    const model = await makeGs1Model();
+    expect((await parse(model, 2, "026123")).lot.id).toBe(6);
+    const data = await parse(model, 2, "6123");
+    expect(data.lot).toBe(undefined);
+    expect(data.lotError).not.toBe(undefined);
+});
+
+test("the lot of an untracked product is ignored", async () => {
+    const requests = mockLotServer();
+    const model = await makeGs1Model({cachedLots: [SERVER_LOTS[0]]});
+    const data = await parse(model, 3, "26123");
+    expect(data.lotName).toBe(undefined);
+    expect(data.lotError).toBe(undefined);
+    expect(requests.length).toBe(0);
+});
+
+test("a manufacturing order never rejects an unknown lot", async () => {
+    mockLotServer();
+    const model = await makeGs1Model();
+    model.resModel = "mrp.production";
+    const data = await parse(model, 2, "9999");
+    expect(data.lotName).toBe("9999");
+    expect(data.lotError).toBe(undefined);
 });
