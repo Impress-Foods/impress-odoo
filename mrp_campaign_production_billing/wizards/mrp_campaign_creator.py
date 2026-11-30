@@ -35,10 +35,11 @@ class MrpCampaignCreator(models.Model):
             sols = self.env["sale.order.line"].search(
                 [
                     ("product_id", "=", billing_product.id),
+                    ("order_id.state", "=", "sale"),
                     ("order_id.invoice_status", "!=", "invoiced"),
                 ]
             )
-            for sol in sols:
+            for sol in self._filter_unfinished_lines(sols):
                 if sol.id in seen_sol_ids:
                     continue
                 seen_sol_ids.add(sol.id)
@@ -89,11 +90,26 @@ class MrpCampaignCreator(models.Model):
             bom = self.env["mrp.bom"]._bom_find(ep).get(ep)
             if bom and bom.billing_product_id:
                 billing_products |= bom.billing_product_id
-        return self.env["sale.order.line"].search(
+        sols = self.env["sale.order.line"].search(
             [
                 ("product_id", "in", billing_products.ids),
+                ("order_id.state", "=", "sale"),
                 ("order_id.invoice_status", "!=", "invoiced"),
             ]
+        )
+        return self._filter_unfinished_lines(sols)
+
+    def _filter_unfinished_lines(self, sols: SaleOrderLine) -> SaleOrderLine:
+        """Drop lines already delivered or invoiced in full.
+
+        Order-level invoice_status is not enough: one pending line keeps every
+        other line of the order open.
+        """
+        return sols.filtered(
+            lambda sol: sol.product_uom_id.compare(
+                max(sol.qty_delivered, sol.qty_invoiced), sol.product_uom_qty
+            )
+            < 0
         )
 
     def _create_demands(self, campaign) -> None:

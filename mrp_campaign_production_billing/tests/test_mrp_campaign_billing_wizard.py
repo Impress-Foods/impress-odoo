@@ -705,3 +705,35 @@ class CampaignBillingCase(TransactionCase):
                 self.assertEqual(
                     sorted(campaign.demand_line_ids.mapped("target_qty")), [5.0, 10.0]
                 )
+
+    def _get_source_ids(self):
+        wizard = self.create_wizard.create({"product_id": self.bulk_material.id})
+        available_ids = {line["id"] for line in wizard._get_available_lines()}
+        self.assertLessEqual(available_ids, set(wizard._get_valid_sources().ids))
+        return available_ids
+
+    def test_unconfirmed_orders_are_not_sources(self):
+        for state in ("draft", "sent", "cancel"):
+            with self.subTest(state=state):
+                sol = self._create_sale_order(self.billing_product, 10.0).order_line
+                self.assertIn(sol.id, self._get_source_ids())
+                sol.order_id.state = state
+                self.assertNotIn(sol.id, self._get_source_ids())
+
+    def test_finished_line_of_open_order_is_not_a_source(self):
+        for field in ("qty_delivered", "qty_invoiced"):
+            with self.subTest(field=field):
+                order = self._create_sale_order(self.billing_product, 10.0)
+                finished = order.order_line
+                pending = finished.copy({"order_id": order.id})
+                finished[field] = 10.0
+                source_ids = self._get_source_ids()
+                self.assertNotIn(finished.id, source_ids)
+                self.assertIn(pending.id, source_ids)
+
+    def test_partly_delivered_line_keeps_full_quantity(self):
+        sol = self._create_sale_order(self.billing_product, 10.0).order_line
+        sol.qty_delivered = 8.0
+        wizard = self.create_wizard.create({"product_id": self.bulk_material.id})
+        line = next(x for x in wizard._get_available_lines() if x["id"] == sol.id)
+        self.assertEqual(line["qty"], 10.0)
