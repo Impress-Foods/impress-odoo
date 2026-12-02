@@ -237,3 +237,28 @@ class TestBooking(TestBookingCommon):
         with self.assertRaises(AccessError):
             picking.with_user(user).action_book_shipment()
         self.send_shipping.assert_not_called()
+
+
+class TestBookingOverrideOrder(TestBookingCommon):
+    """Booking returns from _action_done without calling super(): the overrides
+    above this module's still run around it. Their code after super() must not
+    run on a delivery that is only booked."""
+
+    def _action_done_modules(self) -> list[str]:
+        return [
+            klass.__module__.split(".")[2]
+            for klass in type(self.env["stock.picking"]).__mro__
+            if "_action_done" in vars(klass)
+        ]
+
+    def test_booking_skips_connector_invoicing(self):
+        """common_connector_library invoices the order after _action_done, for any
+        delivery state: it must stay below this module, where booking never
+        reaches it. Both have the same depth, and Odoo then loads by name."""
+        modules = self._action_done_modules()
+        if "common_connector_library" not in modules:
+            self.skipTest("common_connector_library is not installed")
+        self.assertLess(
+            modules.index("delivery_common"),
+            modules.index("common_connector_library"),
+        )
