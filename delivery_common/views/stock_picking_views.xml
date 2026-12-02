@@ -9,6 +9,7 @@
         <field name="arch" type="xml">
             <xpath expr="//button[@name='do_print_picking']" position="before">
                 <field name="can_book_shipment" invisible="1" />
+                <field name="booking_locked" invisible="1" />
                 <button
                     name="action_book_shipment"
                     type="object"
@@ -17,6 +18,28 @@
                     invisible="not can_book_shipment"
                     groups="stock.group_stock_user"
                 />
+            </xpath>
+            <!-- A booked delivery keeps what was booked: see _check_booking_lock -->
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute
+                    name="invisible"
+                    add="booking_locked"
+                    separator=" or "
+                />
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="after">
+                <widget
+                    name="web_ribbon"
+                    title="Booked"
+                    bg_color="text-bg-info"
+                    invisible="not booking_locked"
+                />
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="readonly" add="booking_locked" separator=" or " />
+            </xpath>
+            <xpath expr="//field[@name='move_ids']" position="attributes">
+                <attribute name="readonly" add="booking_locked" separator=" or " />
             </xpath>
             <xpath expr="//button[@name='do_print_picking']" position="after">
                 <field name="shipping_label_attachment_id" invisible="1" />
@@ -39,6 +62,9 @@
             <!-- A shipment booked before validation can be cancelled while ready. -->
             <xpath expr="//button[@name='cancel_shipment']" position="attributes">
                 <attribute name="invisible">not carrier_tracking_ref or delivery_type in ['fixed', 'base_on_rule'] or not delivery_type or state not in ('assigned', 'done')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='carrier_id']" position="attributes">
+                <attribute name="readonly" add="booking_locked" separator=" or " />
             </xpath>
             <xpath expr="//field[@name='carrier_tracking_ref']" position="after">
                 <field

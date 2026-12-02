@@ -8,10 +8,18 @@ from odoo.tools import html2plaintext
 from odoo.addons.stock.models.stock_package import StockPackage
 from odoo.addons.web.controllers.utils import clean_action
 
+from ..tools.tools import records_changing
+
 _logger = logging.getLogger(__name__)
 
 # button_validate books the shipment instead of validating: see action_book_shipment
 BOOKING_CONTEXT = "delivery_booking"
+# Lifts the lock of booked deliveries: set while validating them
+UNLOCK_CONTEXT = "delivery_booking_unlocked"
+# What was sent to the carrier: a booked delivery cannot change them
+LOCKED_PICKING_FIELDS = frozenset(
+    {"partner_id", "carrier_id", "picking_type_id", "location_id", "location_dest_id"}
+)
 
 
 class StockPicking(models.Model):
@@ -38,7 +46,17 @@ class StockPicking(models.Model):
         copy=False,
         help="The documents of the operation type were printed automatically.",
     )
+    booked_address = fields.Char(
+        copy=False,
+        readonly=True,
+        help="The delivery address the shipment was booked to.",
+    )
     can_book_shipment = fields.Boolean(compute="_compute_can_book_shipment")
+    booking_locked = fields.Boolean(
+        compute="_compute_booking_locked",
+        help="Booked with the carrier and not validated yet: nothing that was sent "
+        "to the carrier can change until the shipment is cancelled.",
+    )
 
     @api.depends("sale_id", "sale_id.note", "sale_id.delivery_message")
     def _compute_delivery_instructions(self) -> None:
@@ -200,6 +218,13 @@ class StockPicking(models.Model):
                 and not picking.carrier_tracking_ref
             )
 
+    @api.depends("state", "shipment_booked_date")
+    def _compute_booking_locked(self) -> None:
+        for picking in self:
+            picking.booking_locked = bool(
+                picking.shipment_booked_date and picking.state not in ("done", "cancel")
+            )
+
     def _requires_booking(self) -> bool:
         """A delivery whose carrier books before validation."""
         self.ensure_one()
@@ -279,11 +304,15 @@ class StockPicking(models.Model):
     def button_validate(self):
         """Extends stock.picking.button_validate.
 
-        A delivery whose carrier books before validation must be booked first.
+        A delivery whose carrier books before validation must be booked first, to
+        the address it still has. Validating lifts the lock of booked deliveries.
         """
-        if not self.env.context.get(BOOKING_CONTEXT):
-            self._check_booked_before_validation()
-        return super().button_validate()
+        if self.env.context.get(BOOKING_CONTEXT):
+            return super().button_validate()
+        self._check_booked_before_validation()
+        self._check_booked_address_unchanged()
+        unlocked = self.with_context(**{UNLOCK_CONTEXT: True})
+        return super(StockPicking, unlocked).button_validate()
 
     def _check_booked_before_validation(self) -> None:
         unbooked = self.filtered(
@@ -300,6 +329,36 @@ class StockPicking(models.Model):
                     names=", ".join(unbooked.mapped("name")),
                 )
             )
+
+    def _check_booked_address_unchanged(self) -> None:
+        moved = self.filtered(
+            lambda p: p.booking_locked and p.booked_address != p._booking_address()
+        )
+        if moved:
+            raise UserError(
+                self.env._(
+                    "The delivery address of %(names)s changed after the shipment was "
+                    "booked: cancel the shipment and book it again.",
+                    names=", ".join(moved.mapped("name")),
+                )
+            )
+
+    def _booking_address(self) -> str:
+        """The parts of the delivery address a carrier puts on the label."""
+        self.ensure_one()
+        partner = self.partner_id
+        return "|".join(
+            part or ""
+            for part in (
+                partner.name,
+                partner.street,
+                partner.street2,
+                partner.city,
+                partner.zip,
+                partner.state_id.code,
+                partner.country_id.code,
+            )
+        )
 
     def _action_done(self) -> bool:
         """Extends stock.picking._action_done: book instead, while booking.
@@ -344,7 +403,12 @@ class StockPicking(models.Model):
         self.ensure_one()
         self._check_carrier_details_compliance()
         self.with_context(picking_id=self.id).send_to_shipper()
-        self.shipment_booked_date = fields.Datetime.now()
+        self.write(
+            {
+                "shipment_booked_date": fields.Datetime.now(),
+                "booked_address": self._booking_address(),
+            }
+        )
 
     def _notify_booking_failure(self, message: str) -> None:
         self.ensure_one()
@@ -362,5 +426,56 @@ class StockPicking(models.Model):
         Its documents print again when it is booked again.
         """
         result = super().cancel_shipment()
-        self.write({"shipment_booked_date": False, "autoprint_done": False})
+        self.write(
+            {
+                "shipment_booked_date": False,
+                "booked_address": False,
+                "autoprint_done": False,
+            }
+        )
         return result
+
+    # The lock of booked deliveries
+
+    def _check_booking_lock(self) -> None:
+        """Refuse to change a booked delivery: the carrier has the booked one."""
+        if self.env.context.get(UNLOCK_CONTEXT):
+            return
+        locked = self.filtered("booking_locked")
+        if locked:
+            raise UserError(
+                self.env._(
+                    "%(names)s: the shipment is booked with the carrier "
+                    "(%(tracking)s), so the delivery cannot change. Cancel the "
+                    "shipment first, then book it again.",
+                    names=", ".join(locked.mapped("name")),
+                    tracking=", ".join(
+                        ref for ref in locked.mapped("carrier_tracking_ref") if ref
+                    ),
+                )
+            )
+
+    def write(self, vals: dict) -> bool:
+        """Extends stock.picking.write: a booked delivery keeps what was booked."""
+        records_changing(self, vals, LOCKED_PICKING_FIELDS)._check_booking_lock()
+        return super().write(vals)
+
+    def action_cancel(self) -> bool:
+        """Extends stock.picking.action_cancel: not while booked."""
+        self._check_booking_lock()
+        return super().action_cancel()
+
+    def do_unreserve(self) -> None:
+        """Extends stock.picking.do_unreserve: not while booked."""
+        self._check_booking_lock()
+        return super().do_unreserve()
+
+    def action_split_transfer(self):
+        """Extends stock.picking.action_split_transfer: not while booked."""
+        self._check_booking_lock()
+        return super().action_split_transfer()
+
+    def action_put_in_pack(self, **kwargs):
+        """Extends stock.picking.action_put_in_pack: not while booked."""
+        self._check_booking_lock()
+        return super().action_put_in_pack(**kwargs)

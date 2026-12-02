@@ -2,6 +2,8 @@ import re
 
 from lxml import etree  # noqa
 
+from odoo.tools import float_compare
+
 
 def text_from_html(html_fragment, collapse_whitespace=False):
     """
@@ -30,3 +32,29 @@ def text_from_html(html_fragment, collapse_whitespace=False):
     if collapse_whitespace:
         content = re.sub("\\s+", " ", content).strip()
     return content
+
+
+def records_changing(records, vals: dict, field_names: frozenset):
+    """The records of ``records`` whose value of one of ``field_names`` ``vals``
+    would change.
+
+    Writing the value a field already has is not a change: Odoo often rewrites
+    values, and a lock must not refuse those writes.
+    """
+    names = field_names.intersection(vals)
+    if not names:
+        return records.browse()
+
+    def changes(record) -> bool:
+        for name in names:
+            field = record._fields[name]
+            current = field.convert_to_write(record[name], record)
+            new = vals[name]
+            if field.type in ("float", "monetary"):
+                if float_compare(current or 0.0, new or 0.0, precision_digits=6):
+                    return True
+            elif (current or False) != (new or False):
+                return True
+        return False
+
+    return records.filtered(changes)
