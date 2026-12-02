@@ -1,3 +1,4 @@
 from . import test_delivery_common
 from . import test_shipping_label
 from . import test_stock_picking
+from . import test_booking
