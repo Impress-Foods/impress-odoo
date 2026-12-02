@@ -3,8 +3,9 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools import html2plaintext
+from odoo.tools import html2plaintext, pdf
 
+from odoo.addons.base.models.ir_attachment import IrAttachment
 from odoo.addons.stock.models.stock_package import StockPackage
 from odoo.addons.web.controllers.utils import clean_action
 
@@ -423,7 +424,8 @@ class StockPicking(models.Model):
     def cancel_shipment(self) -> None:
         """Extends stock.picking.cancel_shipment: the delivery is no longer booked.
 
-        Its documents print again when it is booked again.
+        Its label no longer prints: the attachments stay in the chatter as
+        history. Its documents print again when it is booked again.
         """
         result = super().cancel_shipment()
         self.write(
@@ -431,9 +433,80 @@ class StockPicking(models.Model):
                 "shipment_booked_date": False,
                 "booked_address": False,
                 "autoprint_done": False,
+                "shipping_label_attachment_id": False,
+                "shipping_label_pdf_id": False,
+                "shipping_label_zpl_id": False,
             }
         )
         return result
+
+    # The label of native carriers
+
+    def send_to_shipper(self) -> None:
+        """Extends stock.picking.send_to_shipper: keep the label it created.
+
+        The carriers of this repository set ``shipping_label_attachment_id``
+        themselves. Odoo's carriers only post their labels in the chatter, as
+        attachments named "Label...": the ones this booking added become the label
+        that prints. Return labels and customs documents are named otherwise.
+        """
+        self.ensure_one()
+        before = self._shipping_label_candidates()
+        result = super().send_to_shipper()
+        if not self.shipping_label_attachment_id:
+            labels = self._shipping_label_candidates() - before
+            if labels:
+                self.shipping_label_attachment_id = self._combine_shipping_labels(
+                    labels
+                )
+        return result
+
+    def _shipping_label_candidates(self) -> IrAttachment:
+        return self.env["ir.attachment"].search(
+            [
+                ("res_model", "=", "stock.picking"),
+                ("res_id", "=", self.id),
+                ("name", "=ilike", "label%"),
+            ],
+            order="id",
+        )
+
+    def _combine_shipping_labels(self, labels: IrAttachment) -> IrAttachment:
+        """One attachment holding the labels of every package.
+
+        PDF labels are merged in one document, ZPL labels are put one after the
+        other. A mix of both cannot print as one: the first one is kept and the
+        delivery says so.
+        """
+        self.ensure_one()
+        if len(labels) == 1:
+            return labels
+        pdf_labels = labels.filtered(lambda a: a.mimetype == "application/pdf")
+        if pdf_labels == labels:
+            content = pdf.merge_pdf(labels.mapped("raw"))
+            extension, mimetype = "pdf", "application/pdf"
+        elif not pdf_labels:
+            content = b"\n".join(label.raw.strip() for label in labels) + b"\n"
+            extension, mimetype = "zpl", "text/plain"
+        else:
+            self.message_post(
+                body=self.env._(
+                    "The carrier returned labels of different formats: only %(name)s "
+                    "prints. Print the others from the chatter.",
+                    name=labels[0].name,
+                ),
+                message_type="notification",
+            )
+            return labels[0]
+        return self.env["ir.attachment"].create(
+            {
+                "name": f"Label-{self.name}.{extension}".replace("/", "_"),
+                "raw": content,
+                "mimetype": mimetype,
+                "res_model": "stock.picking",
+                "res_id": self.id,
+            }
+        )
 
     # The lock of booked deliveries
 
