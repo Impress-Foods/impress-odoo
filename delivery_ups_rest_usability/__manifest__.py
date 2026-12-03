@@ -1,7 +1,7 @@
 {
     "name": "Delivery - UPS Usability",
-    "version": "19.0.1.0.0",
-    "summary": """ Sends the shipping reference of deliveries to UPS """,
+    "version": "19.0.1.1.0",
+    "summary": """ Shipping reference and shipper contact for UPS """,
     "author": "Cédric Paradis",
     "website": "https://github.com/Impress-Foods/impress-odoo",
     "category": "Inventory/Delivery",

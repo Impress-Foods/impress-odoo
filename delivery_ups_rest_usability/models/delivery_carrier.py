@@ -1,5 +1,6 @@
 from odoo import models
 
+from odoo.addons.base.models.res_partner import ResPartner
 from odoo.addons.stock.models.stock_picking import StockPicking
 
 # Longest reference value UPS accepts
@@ -31,3 +32,12 @@ class DeliveryCarrier(models.Model):
             "Code": "PO",  # Purchase Order Number, in UPS reference codes
             "Value": picking.shipping_reference[:UPS_REFERENCE_MAX_LENGTH],
         }
+
+    def _ups_shipper_contact(self) -> ResPartner:
+        """The contact UPS gets as the shipper instead of the company, if any.
+
+        Read by the wrappers of UPSRequest (see ups_request.py): it only exists
+        where this module is installed.
+        """
+        self.ensure_one()
+        return self.shipper_contact_id
