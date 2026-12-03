@@ -172,6 +172,29 @@ class TestObiboxRequest(TestDeliveryCommon):
         )
         self.assertEqual(self.sr._get_order_ref(picking), "PO123")
 
+    def test_shipper_contact_ships(self):
+        """The carrier's shipper contact is the from address, instead of the company."""
+        shipper = self.env["res.partner"].create(
+            {
+                "name": "Vendor Account",
+                "is_company": True,
+                "street": "2 boulevard du Compte",
+                "city": "Laval",
+                "zip": "H7T2Y5",
+                "state_id": self.env.ref("base.state_ca_qc").id,
+            }
+        )
+        self.obibox_method.shipper_contact_id = shipper
+        picking = self.make_picking()
+        picking.date_done = datetime.now()
+        request = self.sr._make_shipment_request(picking)
+        self.assertEqual(
+            (request.from_address1, request.from_city, request.from_postal_code),
+            ("2 boulevard du Compte", "Laval", "H7T2Y5"),
+        )
+        so = self.env["sale.order"].create({"partner_id": self.partner.id})
+        self.assertEqual(self.sr._make_rate_request(so).from_postal_code, "H7T2Y5")
+
     @freeze_time(datetime(year=2025, month=7, day=15))
     def test_make_shipment_request(self):
         picking = self.make_picking(n_packages=2)

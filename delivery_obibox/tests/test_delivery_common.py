@@ -9,10 +9,6 @@ class TestDeliveryCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.sr = ObiboxProvider(
-            None, cls.env, prod_environment=False, username="test", token="test"
-        )
-
         cls.location = cls.browse_ref(cls, "stock.stock_location_stock")
         cls.partner_location = cls.browse_ref(cls, "stock.stock_location_customers")
 
@@ -43,6 +39,14 @@ class TestDeliveryCommon(TransactionCase):
                     ),
                 ],
             }
+        )
+        cls.sr = ObiboxProvider(
+            None,
+            cls.env,
+            prod_environment=False,
+            username="test",
+            token="test",
+            carrier=cls.obibox_method,
         )
 
         cls.package_type = cls.env["stock.package.type"].create(
