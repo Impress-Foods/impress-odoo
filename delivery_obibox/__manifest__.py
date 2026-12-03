@@ -1,6 +1,6 @@
 {
     "name": "Delivery - Obibox",
-    "version": "19.0.1.2.1",
+    "version": "19.0.1.3.0",
     "summary": """ Obibox Delivery Connector """,
     "author": "Cédric Paradis",
     "website": "https://github.com/Impress-Foods/impress-odoo",

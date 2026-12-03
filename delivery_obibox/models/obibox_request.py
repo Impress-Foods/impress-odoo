@@ -354,10 +354,7 @@ class ObiboxProvider:
         if isinstance(operation, SaleOrder):
             ref = operation.name
         elif isinstance(operation, StockPicking):
-            if operation.origin:
-                ref = operation.origin
-            else:
-                ref = operation.name
+            ref = operation.shipping_reference or operation.origin or operation.name
         else:
             _logger.error("Unsupported operation type for order reference extraction.")
             return ""

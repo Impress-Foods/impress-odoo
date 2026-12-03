@@ -159,6 +159,19 @@ class TestObiboxRequest(TestDeliveryCommon):
         name = self.sr._get_order_ref(picking)
         self.assertEqual(name, expected_name)
 
+    def test_get_order_ref_picking_shipping_reference(self):
+        """The shipping reference comes before the origin, without its slashes."""
+        picking = self.env["stock.picking"].create(
+            {
+                "origin": "TestOrigin",
+                "shipping_reference": "PO/123",
+                "location_id": self.location.id,
+                "location_dest_id": self.location.id,
+                "picking_type_id": self.out.id,
+            }
+        )
+        self.assertEqual(self.sr._get_order_ref(picking), "PO123")
+
     @freeze_time(datetime(year=2025, month=7, day=15))
     def test_make_shipment_request(self):
         picking = self.make_picking(n_packages=2)
