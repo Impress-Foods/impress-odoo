@@ -100,37 +100,6 @@ class TestClickshipRequest(TestDeliveryCommon):
         address = self.sr._make_address(company)
         self.assertEqual(address, expected_address)
 
-    def test_make_address_hr_employee(self):
-        """Test creating address from HR employee"""
-        # Ensure the employee's company has required address fields
-        self.contact.company_id.write(
-            {
-                "street": "456 Employee Company St",
-                "street2": "Floor 2",
-                "city": "Employee City",
-                "state_id": self.env["res.country.state"]
-                .search([("code", "=", "QC")], limit=1)
-                .id,
-                "country_id": self.env["res.country"]
-                .search([("code", "=", "CA")], limit=1)
-                .id,
-                "zip": "H2B2B2",
-                "email": "test@test.com",
-            }
-        )
-
-        expected_address = Address(
-            address_line_1=self.contact.company_id.street,
-            address_line_2=self.contact.company_id.street2,
-            city=self.contact.company_id.city,
-            region=self.contact.company_id.state_id.code,
-            country=self.contact.company_id.country_id.code,
-            postal_code=self.contact.company_id.zip,
-        )
-
-        address = self.sr._make_address(self.contact)
-        self.assertEqual(address, expected_address)
-
     def test_make_address_invalid_partner(self):
         """Test creating address with invalid partner"""
         with self.assertRaises(ValidationError) as context:  # type: ignore
@@ -146,8 +115,8 @@ class TestClickshipRequest(TestDeliveryCommon):
         self.assertEqual(current_date, expected_date)
 
     def test_make_origin(self):
-        """Test creating origin from order and contact"""
-        self.contact.company_id.write(
+        """The contact's company is the origin, the contact the person to reach."""
+        self.env.company.write(
             {
                 "street": "456 Employee Company St",
                 "street2": "Floor 2",
@@ -166,8 +135,8 @@ class TestClickshipRequest(TestDeliveryCommon):
         expected_origin = Origin(
             name=picking.company_id.name,
             address=self.sr._make_address(picking.company_id),
-            phone_number=PhoneNumber(number=picking.company_id.phone),
-            email_addresses=[picking.company_id.email],
+            phone_number=PhoneNumber(number=self.contact.phone),
+            email_addresses=[self.contact.email],
             contact_name=self.contact.name,
         )
 
@@ -366,10 +335,33 @@ class TestClickshipRequest(TestDeliveryCommon):
         phone = self.sr._get_phone_number(self.partner)
         self.assertEqual(phone, self.partner.phone)
 
-    def test_get_phone_number_employee(self):
-        """Test getting phone number from HR employee"""
+    def test_get_phone_number_company_fallback(self):
+        """A shipper contact without a phone gives the phone of its company."""
+        self.env.company.partner_id.phone = "+1-418-555-0199"
+        self.contact.phone = False
         phone = self.sr._get_phone_number(self.contact)
-        self.assertEqual(phone, self.contact.work_phone)
+        self.assertEqual(phone, "+1-418-555-0199")
+
+    def test_make_origin_vendor_account(self):
+        """Another company as shipper contact: its name, address and phone."""
+        account = self.env["res.partner"].create(
+            {
+                "name": "Vendor Account",
+                "is_company": True,
+                "street": "2 boulevard du Compte",
+                "city": "Laval",
+                "zip": "H7T2Y5",
+                "state_id": self.env.ref("base.state_ca_qc").id,
+                "country_id": self.env.ref("base.ca").id,
+                "phone": "+1-800-555-0199",
+                "email": "shipping@vendor.example",
+            }
+        )
+        origin = self.sr._make_origin(self.make_picking(), account)
+        self.assertEqual(origin.name, "Vendor Account")
+        self.assertEqual(origin.contact_name, "Vendor Account")
+        self.assertEqual(origin.address.city, "Laval")
+        self.assertEqual(origin.phone_number.number, "+1-800-555-0199")
 
     def test_get_phone_number_invalid(self):
         """Test getting phone number from invalid object"""

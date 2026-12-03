@@ -26,7 +26,6 @@ class ClickShipCarrier(models.Model):
     )
 
     clickship_api_key = fields.Char(string="Click Ship Key")
-    clickship_contact = fields.Many2one("hr.employee")
     clickship_payment_methods = fields.One2many(
         "clickship.payment_method",
         "delivery_carrier_id",
@@ -44,7 +43,7 @@ class ClickShipCarrier(models.Model):
             prod_environment=self.prod_environment,
             token=self.clickship_api_key,
         )
-        contact = self.clickship_contact
+        contact = self._get_shipper_contact(order.company_id)
         res = sr.get_rate(order, contact)
         price = int(res.total.value) / 100.0
 
@@ -56,7 +55,7 @@ class ClickShipCarrier(models.Model):
         }
 
     def clickship_get_raw_rates(self, order: StockPicking | SaleOrder) -> RateResponse:
-        contact = self.clickship_contact
+        contact = self._get_shipper_contact(order.company_id)
         sr = ClickshipProvider(
             self.log_xml,
             self.env,
@@ -68,7 +67,6 @@ class ClickShipCarrier(models.Model):
         return res
 
     def clickship_send_shipping(self, pickings: StockPicking) -> list[dict[str, Any]]:
-        contact = self.clickship_contact
         sr = ClickshipProvider(
             self.log_xml,
             self.env,
@@ -77,6 +75,7 @@ class ClickShipCarrier(models.Model):
         )
         res: list[dict[str, Any]] = []
         for picking in pickings:
+            contact = self._get_shipper_contact(picking.company_id)
             booking = sr.book_shipment(picking, contact)
             res.append(booking)
             picking.clickship_tracking_url = booking["tracking_url"]
