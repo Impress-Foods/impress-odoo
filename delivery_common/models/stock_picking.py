@@ -19,7 +19,14 @@ BOOKING_CONTEXT = "delivery_booking"
 UNLOCK_CONTEXT = "delivery_booking_unlocked"
 # What was sent to the carrier: a booked delivery cannot change them
 LOCKED_PICKING_FIELDS = frozenset(
-    {"partner_id", "carrier_id", "picking_type_id", "location_id", "location_dest_id"}
+    {
+        "partner_id",
+        "carrier_id",
+        "picking_type_id",
+        "location_id",
+        "location_dest_id",
+        "shipping_reference",
+    }
 )
 
 
@@ -27,6 +34,12 @@ class StockPicking(models.Model):
     _inherit = "stock.picking"
 
     tracking_email_sent = fields.Boolean(copy=False)
+    shipping_reference = fields.Char(
+        copy=False,
+        tracking=True,
+        help="Reference printed on the shipping label, such as the customer's "
+        "purchase order number. Carriers that support it send it with the shipment.",
+    )
     shipping_label_attachment_id = fields.Many2one("ir.attachment", copy=False)
     shipping_label_pdf_id = fields.Many2one("ir.attachment", copy=False)
     shipping_label_zpl_id = fields.Many2one("ir.attachment", copy=False)

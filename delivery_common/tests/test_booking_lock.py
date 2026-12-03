@@ -54,6 +54,8 @@ class TestBookingLock(TestBookingCommon):
             self.picking.partner_id = other_partner
         with self.assertRaisesRegex(UserError, LOCKED):
             self.picking.carrier_id = self.carrier.copy()
+        with self.assertRaisesRegex(UserError, LOCKED):
+            self.picking.shipping_reference = "PO-123"
         for action in (
             "action_cancel",
             "do_unreserve",
@@ -76,6 +78,7 @@ class TestBookingLock(TestBookingCommon):
         self.assertFalse(self.picking.booking_locked)
         self.line.quantity = 10
         self.picking.partner_id = self.partner.copy({"name": "Someone Else"})
+        self.picking.shipping_reference = "PO-123"
 
     def test_validated_delivery_not_locked(self):
         self.picking.button_validate()
@@ -91,3 +94,17 @@ class TestBookingLock(TestBookingCommon):
         self.picking.action_book_shipment()
         self.picking.button_validate()
         self.assertEqual(self.picking.state, "done")
+
+
+class TestShippingReference(TestBookingCommon):
+    def test_set_before_booking(self):
+        picking = self.make_booked_picking()
+        picking.shipping_reference = "PO-123"
+        picking.action_book_shipment()
+        self.assertEqual(picking.shipping_reference, "PO-123")
+        picking.shipping_reference = "PO-123"  # unchanged: allowed while booked
+
+    def test_not_copied(self):
+        picking = self.make_booked_picking()
+        picking.shipping_reference = "PO-123"
+        self.assertFalse(picking.copy().shipping_reference)

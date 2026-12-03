@@ -73,6 +73,10 @@
                     class="oe_inline ms-2"
                 />
             </xpath>
+            <!-- Sent to the carrier: a booked delivery keeps it -->
+            <xpath expr="//field[@name='carrier_id']" position="after">
+                <field name="shipping_reference" readonly="booking_locked" />
+            </xpath>
         </field>
     </record>
 

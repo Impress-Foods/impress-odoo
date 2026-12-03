@@ -1,6 +1,6 @@
 {
     "name": "Delivery Common",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "summary": """ Base module for Impress Delivery Connectors """,
     "author": "Cédric Paradis",
     "website": "https://github.com/Impress-Foods/impress-odoo",
