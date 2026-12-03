@@ -138,5 +138,6 @@ class ObiboxCarrier(models.Model):
                 prod_environment=self.prod_environment,
                 username=self.obibox_username,
                 token=self.obibox_api_key,
+                carrier=self,
             )
         return super()._get_provider()

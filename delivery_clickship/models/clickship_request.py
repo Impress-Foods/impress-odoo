@@ -16,7 +16,6 @@ from odoo.orm.environments import Environment
 
 from odoo.addons.base.models.res_company import ResCompany
 from odoo.addons.base.models.res_partner import ResPartner
-from odoo.addons.hr.models.hr_employee import HrEmployee
 from odoo.addons.sale.models.sale_order import SaleOrder
 from odoo.addons.stock.models.stock_package import StockPackage
 from odoo.addons.stock.models.stock_picking import StockPicking
@@ -68,7 +67,7 @@ class ClickshipProvider:
         else:
             self.url = "https://external-api.freightcom.com"
 
-    def get_rate(self, order: StockPicking | SaleOrder, contact: HrEmployee) -> Rate:
+    def get_rate(self, order: StockPicking | SaleOrder, contact: ResPartner) -> Rate:
         rate_response = self.get_raw_rates(order, contact)
         rates = rate_response.rates
         if len(rates) == 0:
@@ -88,7 +87,7 @@ class ClickshipProvider:
         return rate
 
     def get_raw_rates(
-        self, order: StockPicking | SaleOrder, contact: HrEmployee
+        self, order: StockPicking | SaleOrder, contact: ResPartner
     ) -> RateResponse:
         details = self._make_shipping_details(order, contact)
         data = RateRequestData(details=details)
@@ -108,7 +107,7 @@ class ClickshipProvider:
         return rate_response
 
     def book_shipment(
-        self, picking: StockPicking, contact: HrEmployee
+        self, picking: StockPicking, contact: ResPartner
     ) -> dict[str, Any]:
         data = self._make_shipment_request(picking, contact)
         shipment_id = self._post_book_shipment(data)
@@ -306,14 +305,14 @@ class ClickshipProvider:
             return []
 
     def _make_origin(
-        self, order: StockPicking | SaleOrder, contact: HrEmployee | ResPartner
+        self, order: StockPicking | SaleOrder, contact: ResPartner
     ) -> Origin:
-        company = order.company_id
-        phone, email = self._get_contact_info(order, company)
+        """The shipper contact: its company is the name, the contact the person."""
+        phone, email = self._get_shipper_contact_info(contact)
         try:
             origin = Origin(
-                name=company.name,
-                address=self._make_address(company),
+                name=contact.commercial_partner_id.name,
+                address=self._make_address(contact),
                 phone_number=PhoneNumber(number=phone),
                 email_addresses=[email] if email else None,
                 contact_name=contact.name,
@@ -321,6 +320,14 @@ class ClickshipProvider:
         except PydanticValidationError as e:
             raise ValidationError(self.env._("Could not create origin \n %s", e)) from e
         return origin
+
+    def _get_shipper_contact_info(self, contact: ResPartner) -> tuple[str, str]:
+        """Phone and email of the shipper contact, or else of its company."""
+        company = contact.commercial_partner_id
+        return (
+            contact.phone or company.phone or "",
+            contact.email or company.email or "",
+        )
 
     def _make_current_date(self) -> Date:
         current_date = datetime.now(ZoneInfo("America/Montreal"))
@@ -407,14 +414,11 @@ class ClickshipProvider:
         else:
             return destination
 
-    def _make_address(self, partner: ResPartner | HrEmployee | ResCompany) -> Address:
+    def _make_address(self, partner: ResPartner | ResCompany) -> Address:
         record: ResPartner | ResCompany | None = None
 
         if isinstance(partner, (ResPartner, ResCompany)):
             record = partner
-
-        elif isinstance(partner, HrEmployee):
-            record = partner.company_id
 
         if not record:
             raise ValidationError(self.env._("Could not make address for %s", partner))
@@ -434,7 +438,7 @@ class ClickshipProvider:
             return address
 
     def _make_shipping_details(
-        self, order: StockPicking | SaleOrder, contact: HrEmployee | ResPartner
+        self, order: StockPicking | SaleOrder, contact: ResPartner
     ) -> ShippingDetails:
         origin = self._make_origin(order, contact)
         destination = self._make_destination(order)
@@ -507,7 +511,7 @@ class ClickshipProvider:
         )
         return package_data
 
-    def _make_pickup_details(self, contact: HrEmployee | ResPartner) -> PickupDetails:
+    def _make_pickup_details(self, contact: ResPartner) -> PickupDetails:
         current_time = datetime.now(ZoneInfo("America/Montreal"))
         details = PickupDetails(
             date=self._make_current_date(),
@@ -519,16 +523,14 @@ class ClickshipProvider:
         )
         return details
 
-    def _get_phone_number(self, contact: ResPartner | HrEmployee) -> str:
+    def _get_phone_number(self, contact: ResPartner) -> str:
         if isinstance(contact, ResPartner):
-            return contact.phone
-        elif isinstance(contact, HrEmployee):
-            return contact.work_phone
+            return self._get_shipper_contact_info(contact)[0]
 
         return ""
 
     def _make_shipment_request(
-        self, order: StockPicking, contact: ResPartner | HrEmployee
+        self, order: StockPicking, contact: ResPartner
     ) -> ShipmentRequest:
         origin_name: str = getattr(order, "origin", "")
         unique_id: str = ""
