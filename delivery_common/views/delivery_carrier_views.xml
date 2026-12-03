@@ -11,6 +11,13 @@
                     invisible="delivery_type in ('fixed', 'base_on_rule') or integration_level == 'rate'"
                 />
             </xpath>
+            <xpath expr="//field[@name='book_before_validation']" position="after">
+                <field
+                    name="shipper_contact_id"
+                    invisible="delivery_type in ('fixed', 'base_on_rule')"
+                    placeholder="The company"
+                />
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="emails" string="Emails">
                     <group>
