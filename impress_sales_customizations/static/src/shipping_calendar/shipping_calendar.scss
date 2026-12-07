@@ -1,0 +1,58 @@
+// Shipping calendar (sale_shipping_calendar js_class): dense order cards.
+// Scoped under .o_ship_card only.
+
+.o_ship_card {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 1px 2px;
+    font-size: 0.8rem;
+    line-height: 1.2;
+
+    .o_ship_card_line {
+        display: flex;
+        align-items: baseline;
+        gap: 0.3rem;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+
+        > * {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .o_ship_card_name {
+        flex-shrink: 0;
+        font-weight: $font-weight-bold;
+    }
+
+    .o_ship_card_ref,
+    .o_ship_card_muted {
+        opacity: 0.75;
+    }
+
+    .o_ship_card_ship_to {
+        flex-shrink: 1;
+    }
+
+    .o_ship_card_meta {
+        gap: 0.5rem;
+        opacity: 0.85;
+
+        > span {
+            flex-shrink: 0;
+        }
+    }
+
+    .o_ship_card_late_icon {
+        flex-shrink: 0;
+        color: $danger;
+    }
+
+    &.o_ship_card_quotation {
+        font-style: italic;
+    }
+}
