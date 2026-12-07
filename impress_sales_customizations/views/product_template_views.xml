@@ -23,6 +23,9 @@
                     <field name="weight_uom_name" />
                 </div>
             </xpath>
+            <xpath  expr="//field[@name='hs_code']" position="after">
+                <field name="fda_code"/>
+            </xpath>
         </field>
     </record>
 </odoo>

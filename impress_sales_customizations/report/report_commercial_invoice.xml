@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="report_commercial_invoice_document">
         <t t-call="web.external_layout">
@@ -9,8 +9,40 @@
                 <strong>Seller</strong>
                 <div
                     t-field="doc.company_id.partner_id"
-                    t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": False}'
+                    t-options='{"widget": "contact", "fields": ["address", "name", "phone", "duns_number", "vat"], "no_marker": True, "phone_icons": False}'
                 />
+                <table class="table table-borderless table-sm mt-3 mb-0" name="shipping_info">
+                    <tbody>
+                        <tr t-if="doc.freight_carrier">
+                            <td class="ps-0">Freight Carrier</td>
+                            <td><span t-field="doc.freight_carrier"/></td>
+                        </tr>
+                        <tr t-if="doc.port_of_entry">
+                            <td class="ps-0">Port of Entry</td>
+                            <td><span t-field="doc.port_of_entry"/></td>
+                        </tr>
+                        <tr t-if="doc.estimated_freight_charges">
+                            <td class="ps-0">Estimated Freight Charges</td>
+                            <td><span t-field="doc.estimated_freight_charges" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0">Duty Included in Invoice Value</td>
+                            <td><span><t t-if="doc.duty_included_in_value">Yes</t><t t-else="">No</t></span></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0">Brokerage Included in Invoice Value</td>
+                            <td><span><t t-if="doc.brokerage_included_in_value">Yes</t><t t-else="">No</t></span></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0">AD/CVD Included in Invoice Value</td>
+                            <td><span><t t-if="doc.adcvd_included_in_value">Yes</t><t t-else="">No</t></span></td>
+                        </tr>
+                        <tr>
+                            <td class="ps-0">Freight Included in Invoice Value</td>
+                            <td><span><t t-if="doc.freight_included_in_value">Yes</t><t t-else="">No</t></span></td>
+                        </tr>
+                    </tbody>
+                </table>
             </t>
             <t
                 t-if="doc.partner_shipping_id == doc.partner_invoice_id
@@ -21,7 +53,7 @@
                     <strong>Buyer</strong>
                     <div
                         t-field="doc.partner_invoice_id"
-                        t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": False}'
+                        t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat", "duns_number", "company_registry"], "no_marker": True, "phone_icons": False}'
                     />
                     <strong class="d-block mt-3">Deliver to</strong>
                     <div
@@ -32,7 +64,7 @@
             </t>
             <div class="page">
                 <t t-set="layout_document_title">
-                    <span>Commercial Invoice #<span t-field="doc.name" /></span>
+                    <span>Commercial Invoice <span t-field="doc.name" /></span>
                 </t>
 
                 <div class="row mb-4" id="informations">
@@ -41,7 +73,8 @@
                         <div
                             t-field="doc.date_order"
                             t-options='{"widget": "date"}'
-                        >2023-12-31</div>
+                        >2023-12-31
+                        </div>
                     </div>
                     <div t-if="doc.user_id.name" class="col">
                         <strong>Salesperson</strong>
@@ -51,7 +84,8 @@
                         <strong>Country of Origin</strong>
                         <div
                             t-field="doc.company_id.country_id.display_name"
-                        >United States of America</div>
+                        >United States of America
+                        </div>
                     </div>
                     <div t-if="doc.port_of_entry" class="col">
                         <strong>Port of Entry</strong>
@@ -90,26 +124,35 @@
                             <th
                                 name="th_hts"
                                 class="text-end text-nowrap"
-                            >Hts Number</th>
+                            >Hts Number
+                            </th>
+                            <th
+                                name="th_fda"
+                                class="text-end text-nowrap"
+                            >fda number
+                            </th>
                             <th
                                 name="th_weight_gross"
                                 class="text-end"
-                            >Gross Wt. (kg)</th>
+                            >Gross Wt. (kg)
+                            </th>
                             <th name="th_weight_ney" class="text-end">Net Wt. (kg)</th>
                             <th
                                 name="th_quantity"
                                 class="text-end text-nowrap"
-                            >Quantity</th>
+                            >Quantity
+                            </th>
                             <th
                                 name="th_priceunit"
                                 class="text-end text-nowrap"
-                            >Unit Price</th>
-                            <th name="th_subtotal" class="text-end">
+                            >Unit Price
+                            </th>
+                            <th name="th_subtotal" class="text-center">
                                 <span>Total</span>
                             </th>
                         </tr>
                     </thead>
-                    <tbody class="sale_tbody">
+                    <tbody class="sale_tbody commercial_invoice_tbody">
                         <t t-set="total_qty" t-value="0" />
 
                         <t t-set="current_section" t-value="None" />
@@ -182,7 +225,7 @@
                                 >
                                     <t
                                         t-set="section_name_colspan"
-                                        t-value="6 + (1 if display_discount else 0) + (1 if display_taxes else 0)"
+                                        t-value="8 + (1 if display_discount else 0) + (1 if display_taxes else 0)"
                                     />
                                     <t t-if="not show_section_total">
                                         <t t-set="section_name_colspan" t-value="99" />
@@ -221,7 +264,8 @@
                                     >
                                         <span
                                             t-field="line.name"
-                                        >A note, whose content usually applies to the section or product above.</span>
+                                        >A note, whose content usually applies to the section or product above.
+                                        </span>
                                     </td>
                                 </tr>
 
@@ -233,28 +277,30 @@
                                         <span
                                             t-if="line.product_id.description_sale"
                                             t-field="line.product_id.description_sale"
-                                        >Bacon Burger</span>
+                                        >Bacon Burger
+                                        </span>
                                         <span
                                             t-elif="line.product_id.display_name"
                                             t-field="line.product_id.display_name"
-                                        >Bacon Burger</span>
+                                        >Bacon Burger
+                                        </span>
                                         <span
                                             t-else=""
                                             t-field="line.name"
-                                        >Bacon Burger</span>
+                                        >Bacon Burger
+                                        </span>
                                     </td>
                                     <td name="td_hts" class="padding_class text-end">
-                                        <name t-field="line.product_id.hs_code" />
+                                        <span t-field="line.product_id.hs_code" />
+                                    </td>
+                                    <td name="td_hts" class="padding_class text-end">
+                                        <span t-field="line.product_id.fda_code" />
                                     </td>
                                     <td name="td_gross_weight" class="text-end">
-                                        <name
-                                            t-out="format_number(line.ordered_gross_weight)"
-                                        />
+                                        <span t-field="line.ordered_gross_weight" t-options='{"widget": "float", "precision": 2}' />
                                     </td>
                                     <td name="td_net_weight" class="text-end">
-                                        <name
-                                            t-out="format_number(line.ordered_net_weight)"
-                                        />
+                                        <span t-field="line.ordered_net_weight" t-options='{"widget": "float", "precision": 2}' />
                                     </td>
                                     <td
                                         name="td_product_quantity"
@@ -265,9 +311,11 @@
                                             t-value="total_qty + line.product_uom_qty"
                                         />
                                         <span
-                                            t-out="format_number(line.product_uom_qty)"
                                             class="text-nowrap"
-                                        >3</span>
+                                            t-esc="line.product_uom_qty"
+                                            t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}"
+                                        >3
+                                        </span>
                                         <span t-field="line.product_uom_id">units</span>
                                         <span
                                             t-if="line.product_uom_id != line.product_id.uom_id"
@@ -310,6 +358,7 @@
                             </t>
                         </t>
                         <tr class="o_top_border">
+                            <td />
                             <td />
                             <td />
                             <td class="text-end">
@@ -367,15 +416,9 @@
         <field name="name">Commercial Invoice</field>
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
-        <field
-            name="report_name"
-        >impress_sales_customizations.report_commercial_invoice</field>
-        <field
-            name="report_file"
-        >impress_sales_customizations.report_commercial_invoice</field>
-        <field
-            name="print_report_name"
-        >'Commercial Invoice - %s - %s' % (object.partner_id.name or '', object.name)</field>
+        <field name="report_name">impress_sales_customizations.report_commercial_invoice</field>
+        <field name="report_file">impress_sales_customizations.report_commercial_invoice</field>
+        <field name="print_report_name">'Commercial Invoice - %s - %s' % (object.partner_id.name or '', object.name)</field>
         <field name="binding_model_id" ref="model_sale_order" />
         <field name="binding_type">report</field>
     </record>

@@ -7,6 +7,17 @@ class SaleOrder(models.Model):
     delivery_zip = fields.Char(related="partner_shipping_id.zip", store=True)
 
     port_of_entry = fields.Char()
+    freight_carrier = fields.Char()
+
+    duty_included_in_value = fields.Boolean(string="Duty Included in Invoice Value")
+    brokerage_included_in_value = fields.Boolean(
+        string="Brokerage Included in Invoice Value"
+    )
+    adcvd_included_in_value = fields.Boolean(string="AD/CVD Included in Invoice Value")
+    freight_included_in_value = fields.Boolean(
+        string="Freight Included in Invoice Value"
+    )
+    estimated_freight_charges = fields.Float()
 
     delivered_gross_weight = fields.Float(compute="_compute_delivered_gross_weight")
     ordered_gross_weight = fields.Float(compute="_compute_ordered_gross_weight")

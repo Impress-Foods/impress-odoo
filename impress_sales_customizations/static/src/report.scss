@@ -1,3 +1,25 @@
 tr.o_top_border {
     border-top: $border-width solid $table-color;
 }
+
+tbody.commercial_invoice_tbody {
+    font-size: small;
+}
+
+// Borderless shipping info under the seller block. The report stylesheet adds
+// cell borders and shading to every table, so reset them for this table only.
+table[name="shipping_info"] {
+    --bs-table-bg: transparent;
+    --bs-table-accent-bg: transparent;
+    border: 0;
+    font-size: inherit;
+
+    > :not(caption) > * > * {
+        border: 0 !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        color: inherit;
+        padding: 0 0.75rem 0 0;
+        line-height: inherit;
+    }
+}

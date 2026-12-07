@@ -116,8 +116,24 @@
             >
                 <attribute name="sum">Sum of Delivered</attribute>
             </xpath>
-            <xpath expr="//field[@name='warehouse_id']" position="after">
-                <field name="port_of_entry" />
+
+            <xpath expr="//page[@name='order_lines']" position="after">
+
+                <page string="Shipping" name="shipping">
+                    <group>
+                        <group>
+                            <field name="freight_carrier" />
+                            <field name="estimated_freight_charges" widget="monetary" />
+                            <field name="port_of_entry" />
+                        </group>
+                        <group>
+                            <field name="duty_included_in_value" />
+                            <field name="brokerage_included_in_value" />
+                            <field name="adcvd_included_in_value" />
+                            <field name="freight_included_in_value" />
+                        </group>
+                    </group>
+                </page>
             </xpath>
         </field>
     </record>

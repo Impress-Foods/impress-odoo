@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Extends the core "base.contact" template used by the "contact" QWeb
+        widget (ir.qweb.field.contact). The core template only renders the
+        fields it knows about, so the custom fields are added here. Each line
+        is shown only when the field is listed in the widget "fields" option,
+        which keeps the default output unchanged for other reports.
+        The partner is available as "object" in this template.
+    -->
+    <template id="contact_custom_fields" inherit_id="base.contact">
+        <xpath expr="//span[@itemprop='vatID']/parent::div" position="after">
+            <div t-if="object.duns_number and 'duns_number' in fields">
+                <span>D-U-N-S: </span><span t-esc="object.duns_number"/>
+            </div>
+            <div t-if="object.company_registry and 'company_registry' in fields">
+                <span t-esc="object.company_registry_label"/>: <span t-esc="object.company_registry"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>
