@@ -110,6 +110,18 @@ msgid "Components"
 msgstr ""
 
 #. module: impress_manufacturing_customizations
+#: model_terms:ir.ui.view,arch_db:impress_manufacturing_customizations.product_template_only_form_view
+msgid "Compute Price from BoM"
+msgstr ""
+
+#. module: impress_manufacturing_customizations
+#: model_terms:ir.ui.view,arch_db:impress_manufacturing_customizations.product_template_only_form_view
+msgid ""
+"Compute the price of the product using products and operations of related "
+"bill of materials, for manufactured products only."
+msgstr ""
+
+#. module: impress_manufacturing_customizations
 #: model_terms:ir.ui.view,arch_db:impress_manufacturing_customizations.production_job_sheet
 msgid "Consumed"
 msgstr ""
