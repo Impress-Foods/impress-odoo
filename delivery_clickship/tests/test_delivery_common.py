@@ -32,11 +32,13 @@ class TestDeliveryCommon(TransactionCase):
             }
         )
 
-        # Create HR Employee for contact
-        cls.contact = cls.env["hr.employee"].create(
+        # The shipper contact: a person of the company
+        cls.contact = cls.env["res.partner"].create(
             {
                 "name": "Test Contact",
-                "work_phone": "+1-514-555-0123",
+                "parent_id": cls.env.company.partner_id.id,
+                "type": "contact",
+                "phone": "+1-514-555-0123",
                 "email": "test@test.com",
             }
         )
@@ -57,7 +59,7 @@ class TestDeliveryCommon(TransactionCase):
                 "integration_level": "rate_and_ship",
                 "product_id": delivery_product.id,
                 "clickship_api_key": "test_api_key",
-                "clickship_contact": cls.contact.id,
+                "shipper_contact_id": cls.contact.id,
                 "clickship_payment_method": cls.payment_method.id,
             }
         )

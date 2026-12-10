@@ -39,6 +39,26 @@ class TestClickshipCarrier(TestDeliveryCommon):
     @patch(
         "odoo.addons.delivery_clickship.models.clickship_request.ClickshipProvider.get_rate"
     )
+    def test_clickship_without_shipper_contact(self, mock_get_rate):
+        """Without a shipper contact, the company ships."""
+        mock_get_rate.return_value = Rate(
+            service_id="test_service",
+            service_name="Test Service",
+            carrier_name="Test Carrier",
+            base=Money(value="1000", currency="CAD"),
+            total=Money(value="2500", currency="CAD"),
+            transit_time_days=2,
+            transit_time_not_available=False,
+            valid_until=Date(year=2025, month=7, day=15),
+        )
+        self.clickship_method.shipper_contact_id = False
+        picking = self.make_picking()
+        self.clickship_method.clickship_rate_shipment(picking)
+        mock_get_rate.assert_called_once_with(picking, picking.company_id.partner_id)
+
+    @patch(
+        "odoo.addons.delivery_clickship.models.clickship_request.ClickshipProvider.get_rate"
+    )
     def test_clickship_rate_shipment_sale_order(self, mock_get_rate):
         """Test rating a shipment with sale order"""
         mock_rate = Rate(

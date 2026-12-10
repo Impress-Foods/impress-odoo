@@ -1,11 +1,11 @@
 {
     "name": "Delivery - Clickship",
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.2.0",
     "summary": """ Clickship delivery provider """,
     "author": "Cédric Paradis",
     "website": "https://github.com/Impress-Foods/impress-odoo",
     "category": "Inventory/Delivery",
-    "depends": ["delivery_common", "hr", "stock_barcode"],
+    "depends": ["delivery_common", "stock_barcode"],
     "external_dependencies": {
         "python": [
             "pydantic>=2.0.0",

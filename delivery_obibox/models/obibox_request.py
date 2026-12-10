@@ -56,8 +56,11 @@ class ObiboxProvider:
         prod_environment: bool = False,
         username: str = "",
         token: str = "",
+        *,
+        carrier: DeliveryCarrier,
     ):
         self.debug_logger = debug_logger
+        self.carrier = carrier
         self.session = requests.Session()
         self.username = username
         self.token = token
@@ -226,6 +229,10 @@ class ObiboxProvider:
             return res["errors"]
         return True
 
+    def _get_shipper(self, order: SaleOrder | StockPicking) -> ResPartner:
+        """The contact shipping: the carrier's shipper contact, or the company."""
+        return self.carrier._get_shipper_contact(order.company_id)
+
     def _get_postal_code(self, order: SaleOrder | StockPicking) -> str:
         if isinstance(order, SaleOrder):
             return order.partner_shipping_id.zip or ""
@@ -305,7 +312,7 @@ class ObiboxProvider:
         return phone or "", email or ""
 
     def _make_shipment_request(self, picking) -> ShippingRequestMulti:
-        from_address = self._make_address(picking.company_id.partner_id)
+        from_address = self._make_address(self._get_shipper(picking))
         to_address = self._make_address(picking.partner_id)
         boxes = []
         dims = []
@@ -354,10 +361,7 @@ class ObiboxProvider:
         if isinstance(operation, SaleOrder):
             ref = operation.name
         elif isinstance(operation, StockPicking):
-            if operation.origin:
-                ref = operation.origin
-            else:
-                ref = operation.name
+            ref = operation.shipping_reference or operation.origin or operation.name
         else:
             _logger.error("Unsupported operation type for order reference extraction.")
             return ""
@@ -386,7 +390,7 @@ class ObiboxProvider:
             ]
 
         data = RateRequest(
-            from_postal_code=order.company_id.zip,
+            from_postal_code=self._get_shipper(order).zip or "",
             to_postal_code=self._get_postal_code(order),
             boxes=boxes,
             boxes_dimensions=boxes_dimensions,

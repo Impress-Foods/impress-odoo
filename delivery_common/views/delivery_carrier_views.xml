@@ -5,6 +5,19 @@
         <field name="model">delivery.carrier</field>
         <field name="inherit_id" ref="delivery.view_delivery_carrier_form" />
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='integration_level']" position="after">
+                <field
+                    name="book_before_validation"
+                    invisible="delivery_type in ('fixed', 'base_on_rule') or integration_level == 'rate'"
+                />
+            </xpath>
+            <xpath expr="//field[@name='book_before_validation']" position="after">
+                <field
+                    name="shipper_contact_id"
+                    invisible="delivery_type in ('fixed', 'base_on_rule')"
+                    placeholder="The company"
+                />
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="emails" string="Emails">
                     <group>
