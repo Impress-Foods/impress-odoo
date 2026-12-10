@@ -26,6 +26,13 @@ msgstr ""
 "'Facture Commerciale - %s - %s' % (object.partner_id.name or '', object.name)"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.contact_custom_fields
+#, fuzzy
+#| msgid "<span>Total</span>"
+msgid "<span>D-U-N-S: </span>"
+msgstr "<span>Total</span>"
+
+#. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "<span>Invoice total:</span>"
 msgstr "<span>Total de la facture:</span>"
@@ -103,9 +110,21 @@ msgid "A section title"
 msgstr "Un titre de section"
 
 #. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__adcvd_included_in_value
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "AD/CVD Included in Invoice Value"
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "Bacon Burger"
 msgstr "Bacon Burger"
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__brokerage_included_in_value
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "Brokerage Included in Invoice Value"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
@@ -114,13 +133,33 @@ msgstr "Dollar Canadien"
 
 #. module: impress_sales_customizations
 #: model:ir.actions.report,name:impress_sales_customizations.action_report_commercial_invoice
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "Commercial Invoice"
 msgstr "Facture Commerciale"
 
 #. module: impress_sales_customizations
-#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
-msgid "Commercial Invoice #"
-msgstr "# de facture commerciale"
+#. odoo-python
+#: code:addons/impress_sales_customizations/models/ir_qweb_field_contact.py:0
+msgid "Company ID"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model,name:impress_sales_customizations.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model,website_form_label:impress_sales_customizations.model_res_partner
+msgid "Create a Customer"
+msgstr ""
+
+#. module: impress_sales_customizations
+#. odoo-python
+#: code:addons/impress_sales_customizations/models/ir_qweb_field_contact.py:0
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_res_partner__duns_number
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_res_users__duns_number
+msgid "D-U-N-S Number"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__delivered_gross_weight
@@ -135,11 +174,43 @@ msgid "Delivered Net Weight"
 msgstr "Poids net livré"
 
 #. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_ir_qweb_field_contact__display_name
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_product_template__display_name
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_res_partner__display_name
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__display_name
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order_line__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__duty_included_in_value
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "Duty Included in Invoice Value"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__estimated_freight_charges
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "Estimated Freight Charges"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_product_product__fda_code
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_product_template__fda_code
+msgid "Fda Code"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__freight_carrier
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "Freight Carrier"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__freight_included_in_value
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "Freight Included in Invoice Value"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
@@ -161,7 +232,9 @@ msgstr ""
 "véridiques au mieux de mes connaissances."
 
 #. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_ir_qweb_field_contact__id
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_product_template__id
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_res_partner__id
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__id
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order_line__id
 msgid "ID"
@@ -187,6 +260,11 @@ msgstr "Poids net"
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "Net Wt. (kg)"
 msgstr "Poids net (kg)"
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "No"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_gantt
@@ -216,6 +294,13 @@ msgid "Port Of Entry"
 msgstr "Port d'entrée"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+#, fuzzy
+#| msgid "Port Of Entry"
+msgid "Port of Entry"
+msgstr "Port d'entrée"
+
+#. module: impress_sales_customizations
 #: model:ir.model,name:impress_sales_customizations.model_product_template
 msgid "Product"
 msgstr "Produit"
@@ -224,6 +309,11 @@ msgstr "Produit"
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "Quantity"
 msgstr "Quantité"
+
+#. module: impress_sales_customizations
+#: model:ir.model,name:impress_sales_customizations.model_ir_qweb_field_contact
+msgid "Qweb Field Contact"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_gantt
@@ -244,6 +334,11 @@ msgstr "Ligne de bon de vente"
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_gantt
 msgid "Sales Orders"
 msgstr "Bons de vente"
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.view_order_form
+msgid "Shipping"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.view_order_form
@@ -271,14 +366,29 @@ msgid "United States of America"
 msgstr "États Unis d'Amérique"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+msgid "Yes"
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__delivery_zip
 msgid "Zip"
 msgstr "Code Postal"
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
+#, fuzzy
+#| msgid "Hts Number"
+msgid "fda number"
+msgstr "Code hts"
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "units"
 msgstr "unités"
+
+#~ msgid "Commercial Invoice #"
+#~ msgstr "# de facture commerciale"
 
 #~ msgid "2023-12-31"
 #~ msgstr "2023-12-31"

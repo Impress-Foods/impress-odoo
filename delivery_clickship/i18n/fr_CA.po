@@ -64,11 +64,6 @@ msgid "Clickship Configuration"
 msgstr "Configuration Clickship"
 
 #. module: delivery_clickship
-#: model:ir.model.fields,field_description:delivery_clickship.field_delivery_carrier__clickship_contact
-msgid "Clickship Contact"
-msgstr "Contact Clickship"
-
-#. module: delivery_clickship
 #: model:ir.model.fields,field_description:delivery_clickship.field_delivery_carrier__clickship_payment_method
 msgid "Clickship Payment Method"
 msgstr "Méthode de paiement Clickship"
@@ -426,6 +421,9 @@ msgstr "Expédition n'est pas un dictionnaire"
 #: code:addons/delivery_clickship/models/clickship_request.py:0
 msgid "shipment_id not a string"
 msgstr "shipment_id n'est pas un string"
+
+#~ msgid "Clickship Contact"
+#~ msgstr "Contact Clickship"
 
 #~ msgid "ClickshipPayment_method"
 #~ msgstr "ClickshipPayment_method"

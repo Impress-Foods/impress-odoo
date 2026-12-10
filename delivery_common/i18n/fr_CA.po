@@ -19,6 +19,20 @@ msgstr ""
 "X-Generator: Weblate 2026.5\n"
 
 #. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid "%(booked)s of %(total)s deliveries booked."
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid ""
+"%(names)s: the shipment is booked with the carrier (%(tracking)s), so the "
+"delivery cannot change. Cancel the shipment first, then book it again."
+msgstr ""
+
+#. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.stock_picking_kanban
 msgid "&amp;nbsp;-&amp;nbsp;"
 msgstr "&amp;nbsp;-&amp;nbsp;"
@@ -49,6 +63,81 @@ msgid "Auto Print Instructions Label"
 msgstr "Impression étiquette d'instructions"
 
 #. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_stock_picking__autoprint_done
+msgid "Autoprint Done"
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__book_before_validation
+msgid "Book Before Validation"
+msgstr ""
+
+#. module: delivery_common
+#: model_terms:ir.ui.view,arch_db:delivery_common.view_stock_picking_form
+msgid "Book Shipment"
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.actions.server,name:delivery_common.action_book_shipment
+msgid "Book shipment"
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid ""
+"Book the shipment of these deliveries before validating them: %(names)s. "
+"Their delivery method books before validation, and they are validated when "
+"the carrier picks them up."
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,help:delivery_common.field_delivery_carrier__book_before_validation
+msgid ""
+"Book the shipment with the carrier from the delivery, before it is "
+"validated, and validate it when the carrier picks it up. The delivery is "
+"locked while it is booked, and cannot be validated without being booked."
+msgstr ""
+
+#. module: delivery_common
+#: model_terms:ir.ui.view,arch_db:delivery_common.view_stock_picking_form
+msgid "Booked"
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_stock_picking__booked_address
+msgid "Booked Address"
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,help:delivery_common.field_stock_picking__booking_locked
+msgid ""
+"Booked with the carrier and not validated yet: nothing that was sent to the "
+"carrier can change until the shipment is cancelled."
+msgstr ""
+
+#. module: delivery_common
+#: model_terms:ir.ui.view,arch_db:delivery_common.view_picking_internal_search
+msgid "Booked, awaiting pickup"
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_stock_picking__booking_locked
+msgid "Booking Locked"
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_stock_picking__can_book_shipment
+msgid "Can Book Shipment"
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/tests/test_booking.py:0
+msgid "Carrier refused %s"
+msgstr ""
+
+#. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__confirmation_template_id
 msgid "Confirmation Template"
 msgstr "Modèle de confirmation"
@@ -62,6 +151,9 @@ msgstr "Instructions de livraison"
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__display_name
 #: model:ir.model.fields,field_description:delivery_common.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:delivery_common.field_report_delivery_common_report_shipping_label_view__display_name
+#: model:ir.model.fields,field_description:delivery_common.field_stock_move__display_name
+#: model:ir.model.fields,field_description:delivery_common.field_stock_move_line__display_name
+#: model:ir.model.fields,field_description:delivery_common.field_stock_package__display_name
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking_type__display_name
 msgid "Display Name"
@@ -76,6 +168,9 @@ msgstr "Courriels"
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__id
 #: model:ir.model.fields,field_description:delivery_common.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:delivery_common.field_report_delivery_common_report_shipping_label_view__id
+#: model:ir.model.fields,field_description:delivery_common.field_stock_move__id
+#: model:ir.model.fields,field_description:delivery_common.field_stock_move_line__id
+#: model:ir.model.fields,field_description:delivery_common.field_stock_package__id
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__id
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking_type__id
 msgid "ID"
@@ -119,6 +214,11 @@ msgid "No shipping label is available for this picking."
 msgstr "Aucune étiquette d'expédition n'est disponible pour ce transfert."
 
 #. module: delivery_common
+#: model:ir.model,name:delivery_common.model_stock_package
+msgid "Package"
+msgstr ""
+
+#. module: delivery_common
 #: model:ir.model,name:delivery_common.model_stock_picking_type
 msgid "Picking Type"
 msgstr "Type de transfert"
@@ -129,9 +229,21 @@ msgid "Print Shipping Label"
 msgstr "Imprimer l'étiquette d'expédition"
 
 #. module: delivery_common
+#: model:ir.model,name:delivery_common.model_stock_move_line
+msgid "Product Moves (Stock Move Line)"
+msgstr ""
+
+#. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__ready_to_ship
 msgid "Ready To Ship"
 msgstr "Prêt à envoyer"
+
+#. module: delivery_common
+#: model:ir.model.fields,help:delivery_common.field_stock_picking__shipping_reference
+msgid ""
+"Reference printed on the shipping label, such as the customer's purchase "
+"order number. Carriers that support it send it with the shipment."
+msgstr ""
 
 #. module: delivery_common
 #: model:ir.model,name:delivery_common.model_ir_actions_report
@@ -139,9 +251,39 @@ msgid "Report Action"
 msgstr "Action de rapport"
 
 #. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid "Select the deliveries to book."
+msgstr ""
+
+#. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__send_confirmation_email
 msgid "Send Confirmation Email"
 msgstr "Envoyer le courriel de confirmation"
+
+#. module: delivery_common
+#: model:ir.model.fields,help:delivery_common.field_delivery_carrier__shipper_contact_id
+msgid ""
+"Sent to the carrier as the shipper instead of the company, such as the "
+"vendor account of a customer. Its company is the shipper's name, the contact "
+"itself the person to reach, with its address and phone."
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_stock_picking__shipment_booked_date
+msgid "Shipment Booked Date"
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid "Shipment booking"
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__shipper_contact_id
+msgid "Shipper Contact"
+msgstr ""
 
 #. module: delivery_common
 #: model:ir.actions.report,name:delivery_common.report_shipping_label
@@ -174,9 +316,77 @@ msgid "Shipping Methods"
 msgstr "Méthodes d'expédition"
 
 #. module: delivery_common
+#: model:ir.model.fields,field_description:delivery_common.field_stock_picking__shipping_reference
+#, fuzzy
+#| msgid "Shipping Label"
+msgid "Shipping Reference"
+msgstr "Étiquette d'expédition"
+
+#. module: delivery_common
 #: model:ir.model,name:delivery_common.model_report_delivery_common_report_shipping_label_view
 msgid "Shipping labels (ZPL)"
 msgstr "Étiquettes d'expédition (ZPL)"
+
+#. module: delivery_common
+#: model:ir.model,name:delivery_common.model_stock_move
+msgid "Stock Move"
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid ""
+"The carrier returned labels of different formats: only %(name)s prints. "
+"Print the others from the chatter."
+msgstr ""
+
+#. module: delivery_common
+#: model_terms:ir.ui.view,arch_db:delivery_common.delivery_carrier_for_inherit_module_name
+msgid "The company"
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid ""
+"The delivery %(name)s does not send everything it should (%(products)s). A "
+"booked delivery cannot leave a backorder: pick the full quantities, or "
+"change the demand, then book."
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid ""
+"The delivery address of %(names)s changed after the shipment was booked: "
+"cancel the shipment and book it again."
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,help:delivery_common.field_stock_picking__booked_address
+msgid "The delivery address the shipment was booked to."
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/delivery_carrier.py:0
+msgid ""
+"The delivery method %(carrier)s only gets rates: it cannot book shipments "
+"before validation."
+msgstr ""
+
+#. module: delivery_common
+#: model:ir.model.fields,help:delivery_common.field_stock_picking__autoprint_done
+msgid "The documents of the operation type were printed automatically."
+msgstr ""
+
+#. module: delivery_common
+#. odoo-python
+#: code:addons/delivery_common/models/stock_picking.py:0
+msgid ""
+"These deliveries cannot be booked: %(names)s. A delivery can be booked when "
+"it is ready, not booked yet, and its delivery method books before validation."
+msgstr ""
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__tracking_email_sent
@@ -187,6 +397,11 @@ msgstr "Courriel de suivi envoyé"
 #: model:ir.model,name:delivery_common.model_stock_picking
 msgid "Transfer"
 msgstr "Transfert"
+
+#. module: delivery_common
+#: model:ir.model.fields,help:delivery_common.field_stock_picking__shipment_booked_date
+msgid "When the shipment was booked with the carrier, ahead of validation."
+msgstr ""
 
 #. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.report_delivery_instructions_label
