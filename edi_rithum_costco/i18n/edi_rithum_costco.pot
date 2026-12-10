@@ -6,6 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e-20261022\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 16:16+0000\n"
+"PO-Revision-Date: 2026-12-11 16:16+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -26,13 +28,14 @@ msgid "(none)"
 msgstr ""
 
 #. module: edi_rithum_costco
-#: model:ir.model.constraint,message:edi_rithum_costco.constraint_edi_rithum_costco_code_code_unique
-msgid "A code can appear only once per type."
+#. odoo-python
+#: code:addons/edi_rithum_costco/models/sale_order.py:0
+msgid "A Costco order cannot be deleted: cancel it with Costco."
 msgstr ""
 
 #. module: edi_rithum_costco
-#: model:ir.model.fields,help:edi_rithum_costco.field_sale_order__costco_can_cancel
-msgid "A confirmed order from Costco with units not yet delivered."
+#: model:ir.model.constraint,message:edi_rithum_costco.constraint_edi_rithum_costco_code_code_unique
+msgid "A code can appear only once per type."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -53,6 +56,19 @@ msgstr ""
 #. module: edi_rithum_costco
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_product__active
 msgid "Active"
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model.fields,help:edi_rithum_costco.field_edi_backend__costco_duplicate_po_days
+msgid ""
+"An 850 is refused when the customer already has an order with the same PO, "
+"not cancelled, dated within this many days of it, even if that order was "
+"delivered. Costco reuses the numbers of older orders."
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model.fields,help:edi_rithum_costco.field_sale_order__costco_can_cancel
+msgid "An order from Costco, not cancelled, with units not yet delivered."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -147,8 +163,18 @@ msgid "Costco 846 Inventory"
 msgstr ""
 
 #. module: edi_rithum_costco
+#: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_splitter_850
+msgid "Costco 850 interchange splitter"
+msgstr ""
+
+#. module: edi_rithum_costco
 #: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_mapping_850
 msgid "Costco 850 to Sale Order"
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_mapping_backorder
+msgid "Costco 856 Backorder"
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -159,11 +185,6 @@ msgstr ""
 #. module: edi_rithum_costco
 #: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_mapping_856
 msgid "Costco 856 Shipment Confirmation"
-msgstr ""
-
-#. module: edi_rithum_costco
-#: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_mapping_997
-msgid "Costco 997 Acknowledgment"
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -209,24 +230,36 @@ msgid "Costco Shipping Method"
 msgstr ""
 
 #. module: edi_rithum_costco
+#. odoo-python
+#: code:addons/edi_rithum_costco/models/mapping_850.py:0
+msgid ""
+"Costco asks for shipping method %(code)s and no delivery method has this "
+"Costco code. Set it on the delivery method, then on the order and its "
+"delivery."
+msgstr ""
+
+#. module: edi_rithum_costco
 #: model:ir.actions.act_window,name:edi_rithum_costco.action_cancellation
 msgid "Costco cancellations"
 msgstr ""
 
 #. module: edi_rithum_costco
-#: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_handler_input_validate
-msgid "Costco file integrity check"
-msgstr ""
-
-#. module: edi_rithum_costco
-#: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_mapping_inbound
-msgid "Costco inbound documents"
+#: model:ir.model,name:edi_rithum_costco.model_edi_rithum_costco_intake
+msgid "Costco intake"
 msgstr ""
 
 #. module: edi_rithum_costco
 #. odoo-python
 #: code:addons/edi_rithum_costco/models/edi_backend.py:0
 msgid "Costco inventory"
+msgstr ""
+
+#. module: edi_rithum_costco
+#. odoo-python
+#: code:addons/edi_rithum_costco/models/stock_picking.py:0
+msgid ""
+"Costco is owed units that this delivery does not send (%(products)s). Cancel"
+" them with Costco on the order, or validate with a backorder."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -238,10 +271,29 @@ msgid "Costco products"
 msgstr ""
 
 #. module: edi_rithum_costco
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_sale_order__costco_arrive_by_date
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_picking__costco_arrive_by_date
+msgid "Costco promised arrival"
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_sale_order__costco_ship_by_date
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_picking__costco_ship_by_date
+msgid "Costco ship by"
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_warehouse__costco_warehouse_code
+msgid "Costco warehouse ID"
+msgstr ""
+
+#. module: edi_rithum_costco
 #: model:ir.model.fields,help:edi_rithum_costco.field_delivery_carrier__costco_shipping_method
 msgid ""
-"Costco's code for this carrier and service (TD505 of the shipment "
-"confirmation), for example UPSN_CG. CommerceHub supplies the list."
+"Costco's code for this carrier and service, for example UPSN_CG. An order "
+"from Costco takes the delivery method with the code it asks for (TD505 of "
+"the 850), and the shipment confirmation repeats it. Rithum supplies the "
+"list."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -306,19 +358,21 @@ msgstr ""
 #. module: edi_rithum_costco
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_delivery_carrier__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_backend__display_name
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_exchange_record__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_cancellation__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_cancellation_line__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_code__display_name
-#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_handler_input_validate__display_name
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_intake__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_850__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_856__display_name
-#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_997__display_name
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_backorder__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_cancel__display_name
-#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_inbound__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_inventory__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_product__display_name
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_splitter_850__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_sale_order__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_move__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_picking__display_name
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_warehouse__display_name
 msgid "Display Name"
@@ -335,8 +389,18 @@ msgid "Duplicate Order"
 msgstr ""
 
 #. module: edi_rithum_costco
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_backend__costco_duplicate_po_days
+msgid "Duplicate PO window (days)"
+msgstr ""
+
+#. module: edi_rithum_costco
 #: model:ir.model,name:edi_rithum_costco.model_edi_backend
 msgid "EDI Backend"
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model,name:edi_rithum_costco.model_edi_exchange_record
+msgid "EDI exchange Record"
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -394,12 +458,6 @@ msgid "Exchange Related Record"
 msgstr ""
 
 #. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_inbound.py:0
-msgid "Expected one kind of document in the file, found: %(found)s."
-msgstr ""
-
-#. module: edi_rithum_costco
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_cancellation__message_follower_ids
 msgid "Followers"
 msgstr ""
@@ -415,12 +473,6 @@ msgid "Free text sent with the reason."
 msgstr ""
 
 #. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_997.py:0
-msgid "Group reason code %(code)s."
-msgstr ""
-
-#. module: edi_rithum_costco
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_cancellation__has_message
 msgid "Has Message"
 msgstr ""
@@ -428,19 +480,21 @@ msgstr ""
 #. module: edi_rithum_costco
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_delivery_carrier__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_backend__id
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_exchange_record__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_cancellation__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_cancellation_line__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_code__id
-#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_handler_input_validate__id
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_intake__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_850__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_856__id
-#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_997__id
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_backorder__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_cancel__id
-#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_inbound__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_mapping_inventory__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_product__id
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_edi_rithum_costco_splitter_850__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_sale_order__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_sale_order_line__id
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_move__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_picking__id
 #: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_warehouse__id
 msgid "ID"
@@ -471,13 +525,6 @@ msgstr ""
 #. module: edi_rithum_costco
 #: model_terms:ir.ui.view,arch_db:edi_rithum_costco.view_costco_product_search
 msgid "Inactive"
-msgstr ""
-
-#. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_850.py:0
-#: code:addons/edi_rithum_costco/models/mapping_997.py:0
-msgid "Invalid X12 document: %(issues)s"
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -540,16 +587,8 @@ msgstr ""
 
 #. module: edi_rithum_costco
 #. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_inventory.py:0
-msgid ""
-"No file was received from Costco yet, so its interchange ID is not known. "
-"Receive an order first."
-msgstr ""
-
-#. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_997.py:0
-msgid "No file we sent has the control number %(number)s."
+#: code:addons/edi_rithum_costco/models/mapping_850.py:0
+msgid "No delivery method for Costco's shipping method"
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -633,7 +672,9 @@ msgstr ""
 #. module: edi_rithum_costco
 #. odoo-python
 #: code:addons/edi_rithum_costco/models/mapping_850.py:0
-msgid "PO %(po)s already exists as %(order)s."
+msgid ""
+"PO %(po)s already exists as %(order)s, ordered within %(days)s days of this "
+"one."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -672,19 +713,13 @@ msgid "Reason"
 msgstr ""
 
 #. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_997.py:0
-msgid "Reason code %(code)s."
-msgstr ""
-
-#. module: edi_rithum_costco
 #: model_terms:ir.ui.view,arch_db:edi_rithum_costco.view_picking_form
 msgid "Resend Costco shipment confirmation"
 msgstr ""
 
 #. module: edi_rithum_costco
-#: model:ir.model.fields,field_description:edi_rithum_costco.field_stock_warehouse__costco_warehouse_code
-msgid "Costco warehouse ID"
+#: model:ir.model.fields,field_description:edi_rithum_costco.field_sale_order__rithum_partner_id
+msgid "Rithum partner"
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -700,12 +735,6 @@ msgstr ""
 #. module: edi_rithum_costco
 #: model:ir.model,name:edi_rithum_costco.model_sale_order_line
 msgid "Sales Order Line"
-msgstr ""
-
-#. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_997.py:0
-msgid "Segment %(id)s, position %(position)s, error code %(code)s."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -759,9 +788,8 @@ msgid "State"
 msgstr ""
 
 #. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_inbound.py:0
-msgid "The Costco document %(set)s (group %(group)s) is not supported."
+#: model:ir.model,name:edi_rithum_costco.model_stock_move
+msgid "Stock Move"
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -776,8 +804,7 @@ msgstr ""
 #. module: edi_rithum_costco
 #. odoo-python
 #: code:addons/edi_rithum_costco/models/mapping_856.py:0
-msgid ""
-"The components of %(kit)s in package %(package)s do not make whole kits."
+msgid "The components of %(kit)s in this delivery do not make whole kits."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -802,17 +829,29 @@ msgid ""
 msgstr ""
 
 #. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/handler_input_validate.py:0
+#: model:ir.model.constraint,message:edi_rithum_costco.constraint_edi_backend_costco_duplicate_po_days_positive
+msgid "The duplicate PO window cannot be negative."
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model.fields,help:edi_rithum_costco.field_sale_order__costco_arrive_by_date
+#: model:ir.model.fields,help:edi_rithum_costco.field_stock_picking__costco_arrive_by_date
 msgid ""
-"The file does not match the MD5 in its name (expected %(expected)s, found "
-"%(found)s): it was damaged in transfer."
+"The earliest arrival date Costco promised its member, for the order or one "
+"of its items (DTM*069 of the 850)."
+msgstr ""
+
+#. module: edi_rithum_costco
+#: model:ir.model.fields,help:edi_rithum_costco.field_sale_order__costco_ship_by_date
+#: model:ir.model.fields,help:edi_rithum_costco.field_stock_picking__costco_ship_by_date
+msgid ""
+"The earliest date an item of the order must ship by (DTM*038 of the 850)."
 msgstr ""
 
 #. module: edi_rithum_costco
 #. odoo-python
 #: code:addons/edi_rithum_costco/models/edi_backend.py:0
-msgid "The inventory was sent (%(name)s)."
+msgid "The inventory was queued for sending (%(name)s)."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -836,15 +875,24 @@ msgid ""
 msgstr ""
 
 #. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_997.py:0
-msgid "The partner rejected the file (status %s)."
+#: model:ir.model.fields,help:edi_rithum_costco.field_sale_order__rithum_partner_id
+msgid ""
+"The retailer whose file created the order. It is kept on the order itself: "
+"the exchange record can be deleted by the backend's retention."
 msgstr ""
 
 #. module: edi_rithum_costco
 #. odoo-python
 #: code:addons/edi_rithum_costco/models/stock_picking.py:0
-msgid "The shipment confirmation was sent."
+msgid "The shipment confirmation was queued for sending."
+msgstr ""
+
+#. module: edi_rithum_costco
+#. odoo-python
+#: code:addons/edi_rithum_costco/models/stock_picking.py:0
+msgid ""
+"The shipping reference of %(name)s must be the Costco PO %(po)s: Costco "
+"requires it on the label."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -879,19 +927,28 @@ msgid "This delivery has no Costco shipment to confirm."
 msgstr ""
 
 #. module: edi_rithum_costco
+#. odoo-python
+#: code:addons/edi_rithum_costco/models/stock_picking.py:0
+msgid ""
+"This delivery holds units Costco is waiting for: use \"Cancel with Costco\" "
+"on the order so that Costco is told and given a reason."
+msgstr ""
+
+#. module: edi_rithum_costco
 #: model:edi.rithum.costco.code,name:edi_rithum_costco.cancel_reason_close_and_reissue
 msgid "To close order and allow reissue"
 msgstr ""
 
 #. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_997.py:0
-msgid "Transaction %(set)s %(number)s: %(status)s."
+#: model:ir.model,name:edi_rithum_costco.model_stock_picking
+msgid "Transfer"
 msgstr ""
 
 #. module: edi_rithum_costco
-#: model:ir.model,name:edi_rithum_costco.model_stock_picking
-msgid "Transfer"
+#: model:ir.model.constraint,message:edi_rithum_costco.constraint_delivery_carrier_costco_shipping_method_unique
+msgid ""
+"Two delivery methods cannot have the same Costco shipping method: an order "
+"from Costco takes the one with the code it asks for."
 msgstr ""
 
 #. module: edi_rithum_costco
@@ -934,10 +991,4 @@ msgstr ""
 #: model:ir.model.fields,help:edi_rithum_costco.field_edi_rithum_costco_cancellation__edi_disable_auto
 #: model:ir.model.fields,help:edi_rithum_costco.field_stock_picking__edi_disable_auto
 msgid "When marked, EDI automatic processing will be avoided"
-msgstr ""
-
-#. module: edi_rithum_costco
-#. odoo-python
-#: code:addons/edi_rithum_costco/models/mapping_inbound.py:0
-msgid "none"
 msgstr ""
