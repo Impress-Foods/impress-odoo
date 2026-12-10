@@ -14,6 +14,11 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: impress_barcode
+#: model_terms:ir.ui.view,arch_db:impress_barcode.scrap_product_selector_reason_tags
+msgid "<i class=\"fa fa-fw fa-lg fa-question-circle me-3\" title=\"Scrap Reason\"/>"
+msgstr ""
+
+#. module: impress_barcode
 #: model:ir.model.fields,field_description:impress_barcode.field_stock_move__display_name
 #: model:ir.model.fields,field_description:impress_barcode.field_stock_picking__display_name
 msgid "Display Name"
@@ -46,6 +51,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/impress_barcode/models/stock_picking.py:0
 msgid "Open picking"
+msgstr ""
+
+#. module: impress_barcode
+#: model_terms:ir.ui.view,arch_db:impress_barcode.scrap_product_selector_reason_tags
+msgid "Scrap Reason"
 msgstr ""
 
 #. module: impress_barcode
