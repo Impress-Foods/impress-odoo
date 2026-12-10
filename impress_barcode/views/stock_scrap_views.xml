@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Barcode app scrap form (opened from a transfer via the "Scrap" button) -->
+    <record id="scrap_product_selector_reason_tags" model="ir.ui.view">
+        <field name="name">scrap.product.selector.reason.tags</field>
+        <field name="model">stock.scrap</field>
+        <field name="inherit_id" ref="stock_barcode.scrap_product_selector" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//div[field[@name='scrap_location_id']]/.."
+                position="after"
+            >
+                <div class="row">
+                    <div class="col-12 my-2 d-flex align-items-baseline">
+                        <i
+                            class="fa fa-fw fa-lg fa-question-circle me-3"
+                            title="Scrap Reason"
+                        />
+                        <field
+                            name="scrap_reason_tag_ids"
+                            widget="many2many_tags"
+                            placeholder="Scrap Reason"
+                            options="{'no_create_edit': True}"
+                            readonly="state == 'done'"
+                        />
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

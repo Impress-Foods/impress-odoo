@@ -6,7 +6,7 @@
     "author": "Cédric Paradis",
     "website": "https://github.com/Impress-Foods/impress-odoo",
     "category": "Hidden",
-    "version": "19.0.1.0.5",
+    "version": "19.0.1.0.6",
     "license": "GPL-2",
     "depends": [
         "stock",
@@ -15,6 +15,7 @@
     ],
     "data": [
         "views/stock_picking_views.xml",
+        "views/stock_scrap_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
