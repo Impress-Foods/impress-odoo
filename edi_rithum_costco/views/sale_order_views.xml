@@ -21,6 +21,11 @@
                     name="costco_shipping_method"
                     invisible="not costco_shipping_method"
                 />
+                <field name="costco_ship_by_date" invisible="not costco_ship_by_date" />
+                <field
+                    name="costco_arrive_by_date"
+                    invisible="not costco_arrive_by_date"
+                />
             </xpath>
             <xpath
                 expr="//field[@name='order_line']/list/field[@name='name']"

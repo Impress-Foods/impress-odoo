@@ -488,6 +488,34 @@ class TestCertifiedOrders(TransactionCase):
                 )
                 self.assertEqual(lines, expected["lines"])
 
+    def test_each_order_keeps_its_earliest_ship_by_and_arrival_dates(self):
+        expected = {
+            "00000155690503": (date(2026, 11, 1), False),
+            "00000155675509": (date(2026, 10, 29), date(2026, 11, 1)),
+            "00000155675512": (date(2026, 10, 29), False),
+            "00000155675515": (date(2026, 10, 29), date(2026, 11, 1)),
+            "00000155675518": (date(2026, 10, 29), False),
+            "00000155675527": (False, False),
+            "00000155675521": (date(2026, 10, 29), False),
+            "00000155675503": (date(2026, 10, 29), False),
+            "00000155675506": (date(2026, 10, 29), date(2026, 11, 1)),
+            "00000155675524": (date(2026, 10, 29), False),
+        }
+        orders = self.env["sale.order"].search(
+            [("client_order_ref", "in", list(expected))]
+        )
+        for order in orders:
+            with self.subTest(po=order.client_order_ref):
+                self.assertEqual(
+                    (order.costco_ship_by_date, order.costco_arrive_by_date),
+                    expected[order.client_order_ref],
+                )
+                self.assertEqual(
+                    order.picking_ids.mapped("costco_ship_by_date"),
+                    [order.costco_ship_by_date] * len(order.picking_ids),
+                )
+        self.assertEqual(len(orders), len(expected))
+
     def _orders(self):
         orders = self.env["sale.order"].search(
             [("client_order_ref", "in", list(EXPECTED_ORDERS))]

@@ -11,6 +11,8 @@ class StockPicking(models.Model):
     _name = "stock.picking"
     _inherit = ["stock.picking", "edi.exchange.consumer.mixin"]
 
+    costco_ship_by_date = fields.Date(related="sale_id.costco_ship_by_date")
+    costco_arrive_by_date = fields.Date(related="sale_id.costco_arrive_by_date")
     costco_can_confirm = fields.Boolean(
         compute="_compute_costco_can_confirm",
         help="A finished delivery of a Costco order with something to confirm.",

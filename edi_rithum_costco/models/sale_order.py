@@ -16,6 +16,21 @@ class SaleOrder(models.Model):
         "repeated on the shipment confirmation.",
     )
 
+    costco_ship_by_date = fields.Date(
+        "Costco ship by",
+        readonly=True,
+        copy=False,
+        help="The earliest date an item of the order must ship by (DTM*038 of "
+        "the 850).",
+    )
+    costco_arrive_by_date = fields.Date(
+        "Costco promised arrival",
+        readonly=True,
+        copy=False,
+        help="The earliest arrival date Costco promised its member, for the "
+        "order or one of its items (DTM*069 of the 850).",
+    )
+
     rithum_partner_id = fields.Many2one(
         "edi.rithum.partner",
         string="Rithum partner",

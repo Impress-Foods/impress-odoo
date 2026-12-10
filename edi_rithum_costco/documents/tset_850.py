@@ -13,7 +13,7 @@ from odoo.addons.edi_x12.x12.fields import (
 )
 from odoo.addons.edi_x12.x12.party import Party, read_ship_to, text_or_empty
 from odoo.addons.edi_x12.x12.reading import qualifier_pairs, transactions
-from odoo.addons.edi_x12.x12.simple_xml import Loop
+from odoo.addons.edi_x12.x12.simple_xml import Loop, Segment
 
 TSET: Final = "850"
 SKU_QUALIFIER: Final = "SK"
@@ -21,6 +21,8 @@ DESCRIPTION_TYPE: Final = "08"  # PID02 of the product description
 PACKING_SLIP_QUALIFIER: Final = "PK"  # REF01: REF03 is the packing slip language
 FIRST_IDENTIFIER: Final = 8  # PO108 starts the qualifier/value pairs
 LAST_ELEMENT: Final = 25  # the map carries PO101..PO125
+SHIP_NO_LATER: Final = "038"  # DTM01: the date the item must ship by
+PROMISED_FOR_DELIVERY: Final = "069"  # DTM01: the arrival date Costco promised
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,8 @@ class OrderLine:
     sku: str
     identifiers: dict[str, str] = field(default_factory=dict)
     description: str = ""
+    ship_by: date | None = None  # DTM*038
+    promised_on: date | None = None  # DTM*069
 
 
 @dataclass(frozen=True)
@@ -48,6 +52,18 @@ class PurchaseOrder:
     ship_to: Party | None = None
     shipping_method: str = ""  # TD505: the carrier and service the buyer asks for
     packing_slip_language: str = ""  # REF*PK REF03: EN or FR
+    promised_on: date | None = None  # DTM*069 of the header
+
+    @property
+    def ship_by(self) -> date | None:
+        """The earliest date an item must ship by."""
+        return min(filter(None, (line.ship_by for line in self.lines)), default=None)
+
+    @property
+    def arrive_by(self) -> date | None:
+        """The earliest arrival date Costco promised, for the order or an item."""
+        dates = (self.promised_on, *(line.promised_on for line in self.lines))
+        return min(filter(None, dates), default=None)
 
 
 def read_purchase_orders(root: Loop) -> list[PurchaseOrder]:
@@ -73,7 +89,16 @@ def _order(st_loop: Loop) -> PurchaseOrder:
         ship_to=ship_to,
         shipping_method=text_or_empty(st_loop.segment("TD5"), "TD505"),
         packing_slip_language=_packing_slip_language(st_loop),
+        promised_on=_date(st_loop.segments("DTM"), PROMISED_FOR_DELIVERY),
     )
+
+
+def _date(dtms: list[Segment], qualifier: str) -> date | None:
+    """The date of the first DTM with this qualifier, or None."""
+    for dtm in dtms:
+        if dtm.value("DTM01") == qualifier:
+            return parse_date(dtm.required("DTM02"), f"DTM02 of DTM*{qualifier}")
+    return None
 
 
 def _packing_slip_language(st_loop: Loop) -> str:
@@ -99,6 +124,8 @@ def _line(loop: Loop) -> OrderLine:
         sku=po1.required("PO107"),
         identifiers=qualifier_pairs(po1, "PO1", FIRST_IDENTIFIER, LAST_ELEMENT),
         description=_description(loop),
+        ship_by=_date(loop.segments("DTM"), SHIP_NO_LATER),
+        promised_on=_date(loop.segments("DTM"), PROMISED_FOR_DELIVERY),
     )
 
 

@@ -16,6 +16,13 @@
                     groups="stock.group_stock_user"
                 />
             </xpath>
+            <xpath expr="//field[@name='origin']" position="before">
+                <field name="costco_ship_by_date" invisible="not costco_ship_by_date" />
+                <field
+                    name="costco_arrive_by_date"
+                    invisible="not costco_arrive_by_date"
+                />
+            </xpath>
         </field>
     </record>
 

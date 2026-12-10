@@ -134,6 +134,8 @@ class EdiRithumCostcoMapping850(models.AbstractModel):
                 ).id,
                 "costco_shipping_method": purchase_order.shipping_method,
                 "carrier_id": carrier.id,
+                "costco_ship_by_date": purchase_order.ship_by,
+                "costco_arrive_by_date": purchase_order.arrive_by,
                 "client_order_ref": purchase_order.po_number,
                 # Costco's day, not midnight UTC (the evening before in Toronto).
                 "date_order": backend.x12_stored_local_midnight(
