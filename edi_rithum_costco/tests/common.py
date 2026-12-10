@@ -67,13 +67,14 @@ class CostcoShipmentCase(TransactionCase):
         cls.env["stock.quant"]._update_available_quantity(product, stock, 100)
         return product
 
-    def _order(self, kits=3, from_edi=True, sku="KIT-1"):
+    def _order(self, kits=3, from_edi=True, sku="KIT-1", shipping_method="Ground"):
         """A confirmed Costco order for ``kits`` boxes, and its delivery."""
         po_number = f"PO-{next(self._orders)}"
         text = _order_text(
             po_number=po_number,
             vendor_sku=sku,
             quantity=str(kits),
+            shipping_method=shipping_method,
         )
         if not from_edi:  # an order typed in, not received from Costco
             order = self.env["edi.rithum.costco.mapping.850"].create_orders(

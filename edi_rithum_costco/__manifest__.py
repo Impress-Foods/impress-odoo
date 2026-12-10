@@ -14,6 +14,7 @@
         "sale_stock",
         "sale_mrp",
         "stock_delivery",
+        "delivery_common",
     ],
     "data": [
         "security/ir.model.access.csv",

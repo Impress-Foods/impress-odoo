@@ -8,6 +8,7 @@ from odoo.fields import Command
 
 from odoo.addons.base.models.res_country import ResCountry
 from odoo.addons.base.models.res_partner import ResPartner
+from odoo.addons.delivery.models.delivery_carrier import DeliveryCarrier
 from odoo.addons.edi_core_oca.models.edi_backend import EDIBackend
 from odoo.addons.edi_core_oca.models.edi_exchange_record import EDIExchangeRecord
 from odoo.addons.edi_x12.x12 import simple_xml
@@ -121,6 +122,7 @@ class EdiRithumCostcoMapping850(models.AbstractModel):
     ) -> SaleOrder:
         chatter: list[str] = []
         self._check_not_duplicate(partner, purchase_order, backend)
+        carrier = self._carrier(purchase_order.shipping_method)
         order = self.env["sale.order"].create(
             {
                 "partner_id": partner.id,
@@ -131,6 +133,7 @@ class EdiRithumCostcoMapping850(models.AbstractModel):
                     purchase_order.packing_slip_language,
                 ).id,
                 "costco_shipping_method": purchase_order.shipping_method,
+                "carrier_id": carrier.id,
                 "client_order_ref": purchase_order.po_number,
                 # Costco's day, not midnight UTC (the evening before in Toronto).
                 "date_order": backend.x12_stored_local_midnight(
@@ -147,7 +150,35 @@ class EdiRithumCostcoMapping850(models.AbstractModel):
         self.env["business.document.import"].post_create_or_update(
             {"chatter_msg": chatter}, order
         )
+        if not carrier:
+            self._warn_missing_carrier(order)
         return order
+
+    def _carrier(self, shipping_method: str) -> DeliveryCarrier:
+        """The delivery method Costco asks for, by its code (TD505)."""
+        if not shipping_method:  # never match the carriers that have no code
+            return self.env["delivery.carrier"]
+        return self.env["delivery.carrier"].search(
+            [("costco_shipping_method", "=", shipping_method)], limit=1
+        )
+
+    def _warn_missing_carrier(self, order: SaleOrder) -> None:
+        """Ask someone to pick the delivery method Costco's code names.
+
+        The order is still taken: refusing it would lose a Costco commitment
+        over a setting, while the delivery cannot ship without a carrier.
+        """
+        order.activity_schedule(
+            "mail.mail_activity_data_warning",
+            summary=self.env._("No delivery method for Costco's shipping method"),
+            note=self.env._(
+                "Costco asks for shipping method %(code)s and no delivery method "
+                "has this Costco code. Set it on the delivery method, then on "
+                "the order and its delivery.",
+                code=order.costco_shipping_method,
+            ),
+            user_id=(order.user_id or self.env.user).id,
+        )
 
     def _check_not_duplicate(
         self, partner: ResPartner, purchase_order: PurchaseOrder, backend: EDIBackend

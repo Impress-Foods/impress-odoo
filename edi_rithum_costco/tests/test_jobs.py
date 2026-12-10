@@ -118,7 +118,7 @@ class TestJobs(CostcoShipmentCase):
             lambda r: r.type_id.code == "costco_856_out"
         )
         self.assertFalse(record.exchange_file)
-        unspecified.costco_shipping_method = "UPSN_CG"
+        unspecified.costco_shipping_method = "UPSN_SE"
         record.action_x12_resend()
         self.assertTrue(record.exchange_file)
         self.assertEqual(record.edi_exchange_state, "output_pending")

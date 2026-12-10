@@ -510,7 +510,7 @@ class TestCertifiedOrders(TransactionCase):
                     midnight.astimezone(pytz.utc).replace(tzinfo=None),
                 )
 
-    def test_each_order_is_costcos(self):
+    def test_each_order_is_costcos_and_its_delivery_carries_the_po(self):
         costco = self.env.ref("edi_rithum_costco.rithum_partner_costco")
         for order in self._orders():
             with self.subTest(po=order.client_order_ref):
@@ -521,6 +521,22 @@ class TestCertifiedOrders(TransactionCase):
                     order.origin_exchange_record_id.type_id.code, "costco_850_in"
                 )
                 self.assertEqual(len(order.picking_ids), 1)
+                self.assertEqual(
+                    order.picking_ids.shipping_reference, order.client_order_ref
+                )
+
+    def test_each_order_takes_the_delivery_method_of_its_costco_code(self):
+        for order in self._orders():
+            with self.subTest(po=order.client_order_ref):
+                if order.costco_shipping_method == "UPSN_CG":
+                    self.assertEqual(order.carrier_id, self.ground)
+                    self.assertEqual(order.picking_ids.carrier_id, self.ground)
+                    self.assertFalse(order.activity_ids)
+                else:
+                    self.assertFalse(order.carrier_id)
+                    self.assertIn(
+                        order.costco_shipping_method, str(order.activity_ids.note)
+                    )
 
     def test_every_ordered_product_is_bound_with_its_costco_sku(self):
         expected = {

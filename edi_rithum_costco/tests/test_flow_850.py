@@ -38,6 +38,7 @@ def _order_text(
     street2="",
     phone="",
     email="",
+    shipping_method="Ground",
 ) -> str:
     nodes = [
         Segment(
@@ -52,7 +53,7 @@ def _order_text(
                 "TD502": "ZZ",
                 "TD503": "UPS",
                 "TD504": "ZZ",
-                "TD505": "Ground",
+                "TD505": shipping_method,
             },
         ),
     ]

@@ -17,3 +17,4 @@ from . import test_pyx12_maps
 from . import test_split_850
 from . import test_shipment_flow
 from . import test_upgrade
+from . import test_ups_shipping

@@ -108,8 +108,39 @@ class StockPicking(models.Model):
         backorder first.
         """
         backorders = super()._create_backorder(backorder_moves=backorder_moves)
+        for backorder in backorders.filtered(lambda p: p.sale_id._costco_is_order()):
+            # Not copied by Odoo: the backorder ships under the same PO.
+            backorder.shipping_reference = backorder.sale_id.client_order_ref
         backorders._costco_send_backorder_notices()
         return backorders
+
+    def send_to_shipper(self) -> None:
+        """Extends stock.picking.send_to_shipper: a Costco label shows the PO.
+
+        Costco requires its PO number on the label. Booking and validation both
+        send the delivery here: one without a reference gets the PO, one with
+        another reference is refused rather than shipped without it.
+        """
+        self.ensure_one()
+        self._costco_check_shipping_reference()
+        return super().send_to_shipper()
+
+    def _costco_check_shipping_reference(self) -> None:
+        self.ensure_one()
+        order = self.sale_id
+        if self.picking_type_code != "outgoing" or not order._costco_is_order():
+            return
+        if not self.shipping_reference:
+            self.shipping_reference = order.client_order_ref
+        elif self.shipping_reference != order.client_order_ref:
+            raise UserError(
+                self.env._(
+                    "The shipping reference of %(name)s must be the Costco PO "
+                    "%(po)s: Costco requires it on the label.",
+                    name=self.name,
+                    po=order.client_order_ref,
+                )
+            )
 
     def _costco_send_backorder_notices(self) -> None:
         """Send the backorder 856 of each backorder of a Costco delivery."""
