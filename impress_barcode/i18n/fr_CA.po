@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e-20240710\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-02-03 20:53+0000\n"
-"PO-Revision-Date: 2026-11-30 17:31+0000\n"
+"PO-Revision-Date: 2026-12-10 21:16+0000\n"
 "Last-Translator: admin <cparadis@impressfoods.com>\n"
 "Language-Team: French (Canada) <http://translate.impressfoods.ca/projects/"
 "impress-odoo/impress_barcode/fr_CA/>\n"
@@ -23,6 +23,8 @@ msgstr ""
 msgid ""
 "<i class=\"fa fa-fw fa-lg fa-question-circle me-3\" title=\"Scrap Reason\"/>"
 msgstr ""
+"<i class=\"fa fa-fw fa-lg fa-question-circle me-3\" title=\"Raison du "
+"rebut\"/>"
 
 #. module: impress_barcode
 #: model:ir.model.fields,field_description:impress_barcode.field_stock_move__display_name
@@ -62,7 +64,7 @@ msgstr "Ouvrir le transfert"
 #. module: impress_barcode
 #: model_terms:ir.ui.view,arch_db:impress_barcode.scrap_product_selector_reason_tags
 msgid "Scrap Reason"
-msgstr ""
+msgstr "Raison du rebut"
 
 #. module: impress_barcode
 #: model:ir.model,name:impress_barcode.model_stock_move

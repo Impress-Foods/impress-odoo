@@ -6,9 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-10-26 18:14+0000\n"
-"Last-Translator: Automatic translation add-on <noreply-addon-"
-"autotranslate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-10 21:16+0000\n"
+"Last-Translator: admin <cparadis@impressfoods.com>\n"
 "Language-Team: French (Canada) <http://translate.impressfoods.ca/projects/"
 "impress-odoo/delivery_common/fr_CA/>\n"
 "Language: fr_CA\n"
@@ -22,7 +21,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/delivery_common/models/stock_picking.py:0
 msgid "%(booked)s of %(total)s deliveries booked."
-msgstr ""
+msgstr "%(booked)s livraisons planifiées sur %(total)s."
 
 #. module: delivery_common
 #. odoo-python
@@ -31,6 +30,9 @@ msgid ""
 "%(names)s: the shipment is booked with the carrier (%(tracking)s), so the "
 "delivery cannot change. Cancel the shipment first, then book it again."
 msgstr ""
+"%(names)s: cette expédition est réservée avec le transporteur (%(tracking)s)"
+". La livraison ne peut pas être modifiée. Veuillez annuler la réservation et "
+"réserver de nouveau."
 
 #. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.stock_picking_kanban
@@ -65,22 +67,22 @@ msgstr "Impression étiquette d'instructions"
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__autoprint_done
 msgid "Autoprint Done"
-msgstr ""
+msgstr "Impression Automatique faite"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__book_before_validation
 msgid "Book Before Validation"
-msgstr ""
+msgstr "Réserver avant validation"
 
 #. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.view_stock_picking_form
 msgid "Book Shipment"
-msgstr ""
+msgstr "Réserver le transport"
 
 #. module: delivery_common
 #: model:ir.actions.server,name:delivery_common.action_book_shipment
 msgid "Book shipment"
-msgstr ""
+msgstr "Réserver le transport"
 
 #. module: delivery_common
 #. odoo-python
@@ -90,6 +92,8 @@ msgid ""
 "Their delivery method books before validation, and they are validated when "
 "the carrier picks them up."
 msgstr ""
+"Réserver le transport de ces livraisons avant de les valider: %(names)s. "
+"Leurs méthodes de livraison nécessite la réservation avant la validation."
 
 #. module: delivery_common
 #: model:ir.model.fields,help:delivery_common.field_delivery_carrier__book_before_validation
@@ -98,16 +102,19 @@ msgid ""
 "validated, and validate it when the carrier picks it up. The delivery is "
 "locked while it is booked, and cannot be validated without being booked."
 msgstr ""
+"Réserve le transport avec le transporteur de la livraison, avant d'être "
+"validée, et valider après le ramassage. La livraison est verrouillées "
+"lorsqu'elle est réservée et ne peux pas être validée sans être réservée."
 
 #. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.view_stock_picking_form
 msgid "Booked"
-msgstr ""
+msgstr "Réservée"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__booked_address
 msgid "Booked Address"
-msgstr ""
+msgstr "Adresse de réservation"
 
 #. module: delivery_common
 #: model:ir.model.fields,help:delivery_common.field_stock_picking__booking_locked
@@ -115,27 +122,29 @@ msgid ""
 "Booked with the carrier and not validated yet: nothing that was sent to the "
 "carrier can change until the shipment is cancelled."
 msgstr ""
+"Réservée avec le transport mais n'étant pas validée: rien ne peut être "
+"modifiée avant sans que le transport soit annulé."
 
 #. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.view_picking_internal_search
 msgid "Booked, awaiting pickup"
-msgstr ""
+msgstr "Réservée, en attente de ramassage"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__booking_locked
 msgid "Booking Locked"
-msgstr ""
+msgstr "Réservation verrouillée"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__can_book_shipment
 msgid "Can Book Shipment"
-msgstr ""
+msgstr "Transport peut être réservé"
 
 #. module: delivery_common
 #. odoo-python
 #: code:addons/delivery_common/tests/test_booking.py:0
 msgid "Carrier refused %s"
-msgstr ""
+msgstr "Refus du transporteur %s"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__confirmation_template_id
@@ -216,7 +225,7 @@ msgstr "Aucune étiquette d'expédition n'est disponible pour ce transfert."
 #. module: delivery_common
 #: model:ir.model,name:delivery_common.model_stock_package
 msgid "Package"
-msgstr ""
+msgstr "Colis"
 
 #. module: delivery_common
 #: model:ir.model,name:delivery_common.model_stock_picking_type
@@ -231,7 +240,7 @@ msgstr "Imprimer l'étiquette d'expédition"
 #. module: delivery_common
 #: model:ir.model,name:delivery_common.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
-msgstr ""
+msgstr "Movements de stock (Stock Move Line)"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__ready_to_ship
@@ -244,6 +253,8 @@ msgid ""
 "Reference printed on the shipping label, such as the customer's purchase "
 "order number. Carriers that support it send it with the shipment."
 msgstr ""
+"Référence sur l'étiquette d'expédition, tel que le numéro de commande du "
+"client. Les transporteurs peuvent l'envoyer avec la commande."
 
 #. module: delivery_common
 #: model:ir.model,name:delivery_common.model_ir_actions_report
@@ -254,7 +265,7 @@ msgstr "Action de rapport"
 #. odoo-python
 #: code:addons/delivery_common/models/stock_picking.py:0
 msgid "Select the deliveries to book."
-msgstr ""
+msgstr "Sélectionner les livraisons à réserver."
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__send_confirmation_email
@@ -268,22 +279,24 @@ msgid ""
 "vendor account of a customer. Its company is the shipper's name, the contact "
 "itself the person to reach, with its address and phone."
 msgstr ""
+"Envoyé au transporteur comme expéditeur au lieu de la compagnie, comme dans "
+"le cas d'un compte client."
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__shipment_booked_date
 msgid "Shipment Booked Date"
-msgstr ""
+msgstr "Date de réservation de la livraison"
 
 #. module: delivery_common
 #. odoo-python
 #: code:addons/delivery_common/models/stock_picking.py:0
 msgid "Shipment booking"
-msgstr ""
+msgstr "Réservation de livraison"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_delivery_carrier__shipper_contact_id
 msgid "Shipper Contact"
-msgstr ""
+msgstr "Contact d'expédition"
 
 #. module: delivery_common
 #: model:ir.actions.report,name:delivery_common.report_shipping_label
@@ -317,10 +330,8 @@ msgstr "Méthodes d'expédition"
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__shipping_reference
-#, fuzzy
-#| msgid "Shipping Label"
 msgid "Shipping Reference"
-msgstr "Étiquette d'expédition"
+msgstr "Référence d'expédition"
 
 #. module: delivery_common
 #: model:ir.model,name:delivery_common.model_report_delivery_common_report_shipping_label_view
@@ -330,7 +341,7 @@ msgstr "Étiquettes d'expédition (ZPL)"
 #. module: delivery_common
 #: model:ir.model,name:delivery_common.model_stock_move
 msgid "Stock Move"
-msgstr ""
+msgstr "Mouvement de stock"
 
 #. module: delivery_common
 #. odoo-python
@@ -339,11 +350,13 @@ msgid ""
 "The carrier returned labels of different formats: only %(name)s prints. "
 "Print the others from the chatter."
 msgstr ""
+"Le transporteur a envoyé des étiquettes de formats différents: seulement "
+"l'étiquette %(name)s a imprimé. Imprimer les autres à partir du chatter."
 
 #. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.delivery_carrier_for_inherit_module_name
 msgid "The company"
-msgstr ""
+msgstr "La compagnie"
 
 #. module: delivery_common
 #. odoo-python
@@ -353,6 +366,9 @@ msgid ""
 "booked delivery cannot leave a backorder: pick the full quantities, or "
 "change the demand, then book."
 msgstr ""
+"La livraison %(name)s n'a pas envoyé tous les produits requis (%(products)s)"
+". Une livraison réservée ne peut pas créer de reliquat: Veuillez expédier "
+"toutes les quantités demandées."
 
 #. module: delivery_common
 #. odoo-python
@@ -361,11 +377,13 @@ msgid ""
 "The delivery address of %(names)s changed after the shipment was booked: "
 "cancel the shipment and book it again."
 msgstr ""
+"L'adresse de livraison de %(names)s a changé après que la livraison soit "
+"réservée: annuler la réservation et réserver de nouveau."
 
 #. module: delivery_common
 #: model:ir.model.fields,help:delivery_common.field_stock_picking__booked_address
 msgid "The delivery address the shipment was booked to."
-msgstr ""
+msgstr "L'adresse de livraison au moment de la réservation."
 
 #. module: delivery_common
 #. odoo-python
@@ -374,11 +392,13 @@ msgid ""
 "The delivery method %(carrier)s only gets rates: it cannot book shipments "
 "before validation."
 msgstr ""
+"La méthode d'expédition %(carrier)s n'obtient que des estimés: il n'est pas "
+"possible de réserver le transport avant la validation."
 
 #. module: delivery_common
 #: model:ir.model.fields,help:delivery_common.field_stock_picking__autoprint_done
 msgid "The documents of the operation type were printed automatically."
-msgstr ""
+msgstr "Les documents de ce type d'opération ont été imprimés automatiquement."
 
 #. module: delivery_common
 #. odoo-python
@@ -387,6 +407,9 @@ msgid ""
 "These deliveries cannot be booked: %(names)s. A delivery can be booked when "
 "it is ready, not booked yet, and its delivery method books before validation."
 msgstr ""
+"Ces livraisons ne peuvent pas être réservées: %(name)s. Une livraison peut "
+"être réservée lorsqu'elle est prête, n'est pas encore réservée et que sa "
+"méthode d'expédition permet la réservation avant la validation."
 
 #. module: delivery_common
 #: model:ir.model.fields,field_description:delivery_common.field_stock_picking__tracking_email_sent
@@ -401,7 +424,7 @@ msgstr "Transfert"
 #. module: delivery_common
 #: model:ir.model.fields,help:delivery_common.field_stock_picking__shipment_booked_date
 msgid "When the shipment was booked with the carrier, ahead of validation."
-msgstr ""
+msgstr "Quand la livraison a été réservée avant la validation."
 
 #. module: delivery_common
 #: model_terms:ir.ui.view,arch_db:delivery_common.report_delivery_instructions_label
