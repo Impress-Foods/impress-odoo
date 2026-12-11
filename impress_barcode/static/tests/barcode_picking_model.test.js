@@ -147,6 +147,26 @@ test("a recreated move line keeps its reservation", async () => {
     expect(line.qty_done).toBe(0);
 });
 
+test("a scrap made from the picking is not an unreserved line", async () => {
+    const model = await makeModel();
+    const records = makeRecords();
+    records["stock.picking"][0].move_ids.push(102);
+    // The scrap location (99) is unknown to the cache, like its move line.
+    records["stock.move"].push({
+        id: 102,
+        product_id: 1,
+        location_id: 1,
+        location_dest_id: 99,
+        product_uom_qty: 1,
+        product_uom: 1,
+        move_line_ids: [12],
+        scrap_id: 7,
+    });
+    model.setData(makeBarcodeData(records));
+
+    expect(model.unreservedLines.map((line) => line.move_id)).toEqual([101]);
+});
+
 test("planned qty sums the demand of every move of a grouped line", async () => {
     const model = await makeModel();
     model.setData(makeBarcodeData());

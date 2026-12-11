@@ -6,5 +6,5 @@ class StockMove(models.Model):
 
     def _get_fields_stock_barcode(self) -> list[str]:
         fields = super()._get_fields_stock_barcode()
-        fields.extend(["description_picking", "location_dest_id"])
+        fields.extend(["description_picking", "location_dest_id", "scrap_id"])
         return fields

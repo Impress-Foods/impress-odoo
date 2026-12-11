@@ -63,7 +63,13 @@ patch(BarcodePickingModel.prototype, {
             }
         }
 
-        const unreservedMoveIds = moveIds.filter((id) => !reservedMoveIds.has(id));
+        // A scrap made from the picking is linked to it, but its move line
+        // isn't: it would show as a line to process.
+        const unreservedMoveIds = moveIds.filter(
+            (id) =>
+                !reservedMoveIds.has(id) &&
+                !this.cache.getRecord("stock.move", id).scrap_id
+        );
 
         // Get full move records directly from cache
         const moves = unreservedMoveIds

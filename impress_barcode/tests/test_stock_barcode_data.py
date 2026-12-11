@@ -55,3 +55,28 @@ class TestStockBarcodeData(TransactionCase):
         data = self.picking._get_stock_barcode_data()
         picking = data["records"]["stock.picking"][0]
         self.assertEqual(picking["origin"], "SO-BARCODE-TEST")
+
+    def test_scrap_location_sent(self):
+        """A scrap made from the picking adds a move to it whose destination
+        and move line are outside the picking: its locations must still be
+        sent, as the client resolves every move's locations from the cache."""
+        scrap = self.env["stock.scrap"].create(
+            {
+                "product_id": self.product.id,
+                "scrap_qty": 1,
+                "picking_id": self.picking.id,
+            }
+        )
+        scrap.do_scrap()
+        scrap_move = scrap.move_ids
+        self.assertEqual(scrap_move.picking_id, self.picking)
+        self.assertNotIn(scrap_move.move_line_ids, self.picking.move_line_ids)
+
+        data = self.picking._get_stock_barcode_data()
+        location_ids = [loc["id"] for loc in data["records"]["stock.location"]]
+        self.assertIn(scrap.scrap_location_id.id, location_ids)
+        self.assertEqual(
+            len(location_ids), len(set(location_ids)), "a location is sent twice"
+        )
+        moves = {move["id"]: move for move in data["records"]["stock.move"]}
+        self.assertEqual(moves[scrap_move.id]["scrap_id"], scrap.id)
