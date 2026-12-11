@@ -19,6 +19,18 @@ msgstr ""
 "X-Generator: Weblate 2026.5\n"
 
 #. module: impress_sales_customizations
+#. odoo-python
+#: code:addons/impress_sales_customizations/models/sale_order.py:0
+msgid "%(order)s has already shipped: its shipping date cannot change."
+msgstr ""
+
+#. module: impress_sales_customizations
+#. odoo-python
+#: code:addons/impress_sales_customizations/models/sale_order.py:0
+msgid "%(order)s is cancelled: its shipping date cannot change."
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model:ir.actions.report,print_report_name:impress_sales_customizations.action_report_commercial_invoice
 msgid ""
 "'Commercial Invoice - %s - %s' % (object.partner_id.name or '', object.name)"
@@ -136,10 +148,28 @@ msgid "Commercial Invoice"
 msgstr "Facture Commerciale"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_calendar
+msgid "Committed"
+msgstr ""
+
+#. module: impress_sales_customizations
 #. odoo-python
 #: code:addons/impress_sales_customizations/models/ir_qweb_field_contact.py:0
 msgid "Company ID"
 msgstr "ID de Compagnie"
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "Confirmed Orders"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model_terms:ir.actions.act_window,help:impress_sales_customizations.sale_order_action_shipping_calendar
+msgid ""
+"Confirmed orders appear on the day their earliest open delivery is\n"
+"                scheduled, or on their commitment date when they have no "
+"delivery yet."
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model:ir.model,name:impress_sales_customizations.model_res_partner
@@ -160,6 +190,14 @@ msgid "D-U-N-S Number"
 msgstr "Numéro D-U-N-S"
 
 #. module: impress_sales_customizations
+#: model:ir.model.fields,help:impress_sales_customizations.field_sale_order__shipping_date
+msgid ""
+"Day the order ships. Follows the earliest open delivery when there is one "
+"(the warehouse may have rescheduled it), then the actual delivery date once "
+"shipped, then the commitment date."
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__delivered_gross_weight
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order_line__delivered_gross_weight
 msgid "Delivered Gross Weight"
@@ -170,6 +208,31 @@ msgstr "Poids brut livré"
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order_line__delivered_net_weight
 msgid "Delivered Net Weight"
 msgstr "Poids net livré"
+
+#. module: impress_sales_customizations
+#. odoo-javascript
+#: code:addons/impress_sales_customizations/static/src/shipping_calendar/shipping_calendar.xml:0
+#, fuzzy
+#| msgid "Sum of Delivered"
+msgid "Deliveries"
+msgstr "Somme de livré"
+
+#. module: impress_sales_customizations
+#. odoo-javascript
+#: code:addons/impress_sales_customizations/static/src/shipping_calendar/shipping_calendar.xml:0
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "Delivery"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "Delivery Status"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "Delivery ZIP"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_ir_qweb_field_contact__display_name
@@ -244,6 +307,18 @@ msgid "Invoiced"
 msgstr "Facturé"
 
 #. module: impress_sales_customizations
+#. odoo-javascript
+#: code:addons/impress_sales_customizations/static/src/shipping_calendar/shipping_calendar.xml:0
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "Late"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__shipping_is_late
+msgid "Late Shipment"
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "Mitchell Admin"
 msgstr "Mitchell Admin"
@@ -265,9 +340,35 @@ msgid "No"
 msgstr "Non"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "No Commitment Date"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model_terms:ir.actions.act_window,help:impress_sales_customizations.sale_order_action_shipping_calendar
+msgid "No order to ship"
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_gantt
 msgid "Nothing to invoice"
 msgstr "Rien à facturer"
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_calendar
+msgid "Open Deliveries"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__open_delivery_count
+msgid "Open Delivery Count"
+msgstr ""
+
+#. module: impress_sales_customizations
+#. odoo-javascript
+#: code:addons/impress_sales_customizations/static/src/shipping_calendar/shipping_calendar.xml:0
+msgid "Open deliveries"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__ordered_gross_weight
@@ -307,6 +408,11 @@ msgid "Quantity"
 msgstr "Quantité"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "Quotations"
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model:ir.model,name:impress_sales_customizations.model_ir_qweb_field_contact
 msgid "Qweb Field Contact"
 msgstr "Champ contact Qweb"
@@ -332,8 +438,49 @@ msgid "Sales Orders"
 msgstr "Bons de vente"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_calendar
+msgid "Ship to"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_list
+msgid "Shipments"
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+#, fuzzy
+#| msgid "Shipping"
+msgid "Shipped"
+msgstr "Expédition"
+
+#. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.view_order_form
 msgid "Shipping"
+msgstr "Expédition"
+
+#. module: impress_sales_customizations
+#: model:ir.actions.act_window,name:impress_sales_customizations.sale_order_action_shipping_calendar
+#: model:ir.ui.menu,name:impress_sales_customizations.sale_order_menu_shipping_calendar
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_calendar
+#, fuzzy
+#| msgid "Shipping"
+msgid "Shipping Calendar"
+msgstr "Expédition"
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__shipping_color
+#, fuzzy
+#| msgid "Shipping"
+msgid "Shipping Color"
+msgstr "Expédition"
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,field_description:impress_sales_customizations.field_sale_order__shipping_date
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+#, fuzzy
+#| msgid "Shipping"
+msgid "Shipping Date"
 msgstr "Expédition"
 
 #. module: impress_sales_customizations
@@ -345,6 +492,16 @@ msgstr "Somme de livré"
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.view_order_form
 msgid "Sum of Quantity"
 msgstr "Somme de Quantité"
+
+#. module: impress_sales_customizations
+#: model:ir.model.fields,help:impress_sales_customizations.field_sale_order__shipping_is_late
+msgid "The shipping date is past and the order is not fully delivered."
+msgstr ""
+
+#. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "To Ship"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_gantt
@@ -362,6 +519,11 @@ msgid "United States of America"
 msgstr "États Unis d'Amérique"
 
 #. module: impress_sales_customizations
+#: model_terms:ir.ui.view,arch_db:impress_sales_customizations.sale_order_view_shipping_search
+msgid "Warehouse"
+msgstr ""
+
+#. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "Yes"
 msgstr "Oui"
@@ -375,6 +537,12 @@ msgstr "Code Postal"
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
 msgid "fda number"
 msgstr "Code FDA"
+
+#. module: impress_sales_customizations
+#. odoo-javascript
+#: code:addons/impress_sales_customizations/static/src/shipping_calendar/shipping_calendar.xml:0
+msgid "headerTitle"
+msgstr ""
 
 #. module: impress_sales_customizations
 #: model_terms:ir.ui.view,arch_db:impress_sales_customizations.report_commercial_invoice_document
