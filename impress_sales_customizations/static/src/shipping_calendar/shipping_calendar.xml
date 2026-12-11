@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <!-- Order card. Month cells only show the first line. -->
+    <t t-name="impress_sales_customizations.ShippingCalendarEvent">
+        <div
+            class="o_ship_card"
+            t-att-class="{
+                'o_ship_card_late': card.isLate,
+                'o_ship_card_quotation': card.isQuotation,
+            }"
+        >
+            <div class="o_ship_card_line o_ship_card_head">
+                <i
+                    t-if="card.isLate"
+                    class="fa fa-clock-o o_ship_card_late_icon"
+                    title="Late"
+                />
+                <span class="o_ship_card_name" t-esc="title" />
+                <span t-if="card.ref" class="o_ship_card_ref" t-esc="card.ref" />
+                <span
+                    t-if="isMonth and card.shipTo"
+                    class="o_ship_card_muted"
+                    t-esc="card.shipTo"
+                />
+            </div>
+            <t t-if="!isMonth">
+                <div t-if="card.shipTo" class="o_ship_card_line">
+                    <i class="fa fa-fw fa-map-marker" />
+                    <span class="o_ship_card_ship_to" t-esc="card.shipTo" />
+                </div>
+                <div
+                    t-if="card.openDeliveries > 1"
+                    class="o_ship_card_line o_ship_card_meta"
+                >
+                    <span
+                        t-if="card.openDeliveries > 1"
+                        title="Open deliveries"
+                    >
+                        <i class="fa fa-fw fa-cubes" />
+                        <t t-esc="card.openDeliveries" />
+                    </span>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <!-- Popover header: order number and customer reference. -->
+    <t
+        t-name="impress_sales_customizations.ShippingCalendarPopover"
+        t-inherit="web.CalendarCommonPopover"
+        t-inherit-mode="primary"
+    >
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="title">headerTitle</attribute>
+        </xpath>
+    </t>
+
+    <t
+        t-name="impress_sales_customizations.ShippingCalendarPopover.popover"
+        t-inherit="web.CalendarCommonPopover.popover"
+        t-inherit-mode="primary"
+    >
+        <xpath
+            expr="//span[hasclass('popover-header')]/span[@t-esc='props.record.title']"
+            position="attributes"
+        >
+            <attribute name="t-esc">headerTitle</attribute>
+            <attribute name="t-att-data-tooltip">headerTitle</attribute>
+        </xpath>
+    </t>
+
+    <t
+        t-name="impress_sales_customizations.ShippingCalendarPopover.footer"
+        t-inherit="web.CalendarCommonPopover.footer"
+        t-inherit-mode="primary"
+    >
+        <xpath expr="//a[hasclass('o_cw_popover_edit')]" position="after">
+            <button
+                t-if="hasOpenDeliveries"
+                class="btn btn-secondary o_ship_popover_deliveries"
+                t-on-click="onOpenDeliveries"
+            >
+                <i class="fa fa-truck me-1" />
+                <t t-if="rawRecord.open_delivery_count > 1">
+                    <t t-esc="rawRecord.open_delivery_count" /> Deliveries
+                </t>
+                <t t-else="">Delivery</t>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

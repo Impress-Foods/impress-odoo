@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="sale_order_view_shipping_calendar" model="ir.ui.view">
+        <field name="name">sale.order.view.shipping.calendar</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <calendar
+                string="Shipping Calendar"
+                js_class="sale_shipping_calendar"
+                date_start="shipping_date"
+                color="shipping_color"
+                mode="week"
+                scales="day,week,month"
+                create="0"
+                quick_create="0"
+                delete="0"
+                event_limit="8"
+            >
+                <!-- Card data, hidden from the popover -->
+                <field name="shipping_color" invisible="1" />
+                <field name="shipping_is_late" invisible="1" />
+                <field name="state" invisible="1" />
+                <!-- Shown on the card and in the popover header -->
+                <field name="client_order_ref" invisible="1" />
+                <!-- Popover -->
+                <field name="partner_shipping_id" string="Ship to" />
+                <field name="commitment_date" string="Committed" />
+                <field name="open_delivery_count" string="Open Deliveries" />
+                <!-- Popover and side panel filters -->
+                <field name="delivery_status" filters="1" widget="badge" />
+                <field name="warehouse_id" filters="1" />
+                <field name="team_id" filters="1" invisible="1" />
+            </calendar>
+        </field>
+    </record>
+
+    <record id="sale_order_view_shipping_list" model="ir.ui.view">
+        <field name="name">sale.order.view.shipping.list</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list
+                string="Shipments"
+                create="0"
+                default_order="shipping_date, name"
+                decoration-danger="shipping_is_late"
+                decoration-muted="delivery_status == 'full'"
+            >
+                <field name="shipping_is_late" column_invisible="1" />
+                <field name="shipping_date" />
+                <field name="name" />
+                <field name="client_order_ref" optional="show" />
+                <field name="partner_shipping_id" />
+                <field name="warehouse_id" optional="hide" />
+                <field name="commitment_date" optional="hide" />
+                <field name="open_delivery_count" optional="show" />
+                <field
+                    name="delivery_status"
+                    widget="badge"
+                    decoration-success="delivery_status == 'full'"
+                    decoration-info="delivery_status == 'pending'"
+                    decoration-warning="delivery_status in ('started', 'partial')"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="sale_order_view_shipping_search" model="ir.ui.view">
+        <field name="name">sale.order.view.shipping.search</field>
+        <field name="model">sale.order</field>
+        <field name="mode">primary</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="partner_shipping_id" operator="child_of" />
+                <field name="delivery_zip" string="Delivery ZIP" />
+                <field name="warehouse_id" />
+                <field
+                    name="picking_ids"
+                    string="Delivery"
+                    filter_domain="[('picking_ids.name', 'ilike', self)]"
+                />
+            </field>
+            <filter name="my_sale_orders_filter" position="after">
+                <separator />
+                <filter
+                    name="shipping_confirmed"
+                    string="Confirmed Orders"
+                    domain="[('state', '=', 'sale')]"
+                />
+                <filter
+                    name="shipping_quotations"
+                    string="Quotations"
+                    domain="[('state', 'in', ('draft', 'sent'))]"
+                />
+                <separator />
+                <filter
+                    name="shipping_late"
+                    string="Late"
+                    domain="[('shipping_is_late', '=', True)]"
+                />
+                <filter
+                    name="shipping_to_ship"
+                    string="To Ship"
+                    domain="[('delivery_status', 'in', ('pending', 'started', 'partial'))]"
+                />
+                <filter
+                    name="shipping_shipped"
+                    string="Shipped"
+                    domain="[('delivery_status', '=', 'full')]"
+                />
+                <separator />
+                <filter
+                    name="shipping_no_commitment"
+                    string="No Commitment Date"
+                    domain="[('commitment_date', '=', False)]"
+                />
+                <separator />
+                <filter name="filter_shipping_date" date="shipping_date" />
+            </filter>
+            <filter name="customer" position="after">
+                <filter
+                    name="group_shipping_date"
+                    string="Shipping Date"
+                    context="{'group_by': 'shipping_date:day'}"
+                />
+                <filter
+                    name="group_warehouse"
+                    string="Warehouse"
+                    context="{'group_by': 'warehouse_id'}"
+                />
+                <filter
+                    name="group_delivery_status"
+                    string="Delivery Status"
+                    context="{'group_by': 'delivery_status'}"
+                />
+            </filter>
+        </field>
+    </record>
+
+    <record id="sale_order_action_shipping_calendar" model="ir.actions.act_window">
+        <field name="name">Shipping Calendar</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="search_view_id" ref="sale_order_view_shipping_search" />
+        <field
+            name="context"
+        >{'search_default_shipping_confirmed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No order to ship</p>
+            <p>
+                Confirmed orders appear on the day their earliest open delivery is
+                scheduled, or on their commitment date when they have no delivery yet.
+            </p>
+        </field>
+    </record>
+
+    <record
+        id="sale_order_action_shipping_calendar_view_calendar"
+        model="ir.actions.act_window.view"
+    >
+        <field name="sequence">1</field>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="sale_order_view_shipping_calendar" />
+        <field name="act_window_id" ref="sale_order_action_shipping_calendar" />
+    </record>
+
+    <record
+        id="sale_order_action_shipping_calendar_view_list"
+        model="ir.actions.act_window.view"
+    >
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="sale_order_view_shipping_list" />
+        <field name="act_window_id" ref="sale_order_action_shipping_calendar" />
+    </record>
+
+    <menuitem
+        id="sale_order_menu_shipping_calendar"
+        action="sale_order_action_shipping_calendar"
+        parent="sale.sale_order_menu"
+        groups="sales_team.group_sale_salesman"
+        sequence="25"
+    />
+</odoo>
