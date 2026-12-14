@@ -1,6 +1,6 @@
 {
     "name": "Impress Worksheets - Quality",
-    "version": "19.0.0.1.4",
+    "version": "19.0.0.1.5",
     "summary": """ Worksheets to use in conjunction with Impress Quality Logs """,
     "author": "Cédric Paradis",
     "website": "https://github.com/Impress-Foods/impress-odoo",

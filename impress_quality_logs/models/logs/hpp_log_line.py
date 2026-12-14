@@ -56,16 +56,15 @@ class HPPLogLine(models.Model):
 
     def _cleaning_cycle_check(self):
         for record in self:
-            if record.is_cleaning_cycle:
-                if (
-                    record.barrel_1_qty != 0
-                    or record.barrel_2_qty != 0
-                    or record.barrel_3_qty != 0
-                    or record.barrel_4_qty != 0
-                ):
-                    raise ValidationError(
-                        self.env._("Barrels must be empty during cleaning cycle")
-                    )
+            if record.is_cleaning_cycle and (
+                record.barrel_1_qty != 0
+                or record.barrel_2_qty != 0
+                or record.barrel_3_qty != 0
+                or record.barrel_4_qty != 0
+            ):
+                raise ValidationError(
+                    self.env._("Barrels must be empty during cleaning cycle")
+                )
 
     def action_view_log(self):
         self.ensure_one()
