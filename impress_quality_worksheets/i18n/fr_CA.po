@@ -30,6 +30,12 @@ msgstr ""
 "<span>Au début de chaque format de produit fini</span>"
 
 #. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+msgid "<span>At the start of each production:</span>"
+msgstr ""
+
+#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.HPPWorksheet_20250203_form_view
 msgid ""
 "<strong>Pour l'utilisation exclusive de Impress Foods. Mis à jour le 03\n"
@@ -166,13 +172,17 @@ msgstr "Code de la caisse"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid "Ceramic Detection Threshold (2.381mm)"
+#, fuzzy
+#| msgid "Ceramic Detection Threshold (2.381mm)"
+msgid "Ceramic (2.381mm)"
 msgstr "Seuil de détection de la céramique (2.381mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "Ceramic Detection Threshold (4.0 mm)"
-msgstr "Seuil de détection de la céramique (4.0 mm)"
+#, fuzzy
+#| msgid "Stainless (4.0 mm)"
+msgid "Ceramic (4.0 mm)"
+msgstr "Inoxydable (4.0 mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.codingWorksheet_20260810_form_view
@@ -204,17 +214,9 @@ msgid "Date Check"
 msgstr "Vérification date"
 
 #. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid ""
-"During the last check (end of production), check that no cup is left in the "
-"reject bin."
-msgstr ""
-"Lors de la dernière vérification (fin de la production), vérifier qu'aucun "
-"produit n'est présent dans le réceptacle des rejets."
-
-#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
 msgid ""
 "During the last check (end of production), check that no product is left in "
@@ -222,16 +224,6 @@ msgid ""
 msgstr ""
 "Lors de la dernière vérification (fin de la production), vérifier qu'aucun "
 "produit n'est présent dans le réceptacle des rejets."
-
-#. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-msgid ""
-"During the last verification, make sure that no product is present in the "
-"rejects bin"
-msgstr ""
-"Lors de la dernière vérification (fin de la production), vérifier qu'aucun "
-"produit n'est présent dans le réceptacle des rejets"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
@@ -261,8 +253,6 @@ msgstr ""
 "l'écart est de + / - 3g, ajuster l'embouteilleuse."
 
 #. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
 msgid "Frequency:"
@@ -270,13 +260,17 @@ msgstr "Fréquence:"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid "Glass Detection Threshold (2.381mm)"
+#, fuzzy
+#| msgid "Glass Detection Threshold (2.381mm)"
+msgid "Glass (2.381mm)"
 msgstr "Seuil de détection du verre (2.381mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "Glass Detection Threshold (4.0 mm)"
-msgstr "Seuil de détection du verre (4.0 mm)"
+#, fuzzy
+#| msgid "Stainless (4.0 mm)"
+msgid "Glass (4.0 mm)"
+msgstr "Inoxydable (4.0 mm)"
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250203_hpp_log_id
@@ -290,6 +284,9 @@ msgstr "Lignes de registre HPP"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
 msgid ""
 "If the ejection of one of the indicators is non-compliant, call quality "
 "control, fill in a discrepency log, readjust the machine and test again all "
@@ -301,28 +298,11 @@ msgstr ""
 "tous les produits depuis la dernière vérification conforme."
 
 #. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-msgid ""
-"If the ejection of one of the indicators is non-compliant, call quality "
-"control, fill in a discrepency log, readjust the machine and test again all "
-"products since the last compliant validation."
-msgstr ""
-"Si l'éjection de l'un des témoins est Non-Conforme, appeler le contrôle de "
-"la qualité, remplir un registre d'écart, réajuster l'appareil et repasser "
-"tous les produits depuis la dernière vérification conforme."
-
-#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-msgid "If there is a metal reject during production, call quality control."
-msgstr ""
-"Si un reject dû à la présence de métal a lieu pendant la production, aviser "
-"le contrôle qualité."
-
-#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "If there is a metal reject during production, inform quality control."
+msgid "If there is a metal reject during production, call quality control."
 msgstr ""
 "Si un reject dû à la présence de métal a lieu pendant la production, aviser "
 "le contrôle qualité."
@@ -345,6 +325,14 @@ msgstr "Vérification mention \"Garder réfrigéré\" ou \"Garder congelé\""
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20260810_lot_id
 msgid "Lot"
 msgstr "Lot"
+
+#. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+#, fuzzy
+#| msgid "Frequency:"
+msgid "Metal Frequency:"
+msgstr "Fréquence:"
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_quality_check_worksheet_template_15_field_x_name
@@ -416,6 +404,14 @@ msgid "S'assurer que la balance est stable sur une table de travail."
 msgstr "S'assurer que la balance est stable sur une table de travail."
 
 #. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+#, fuzzy
+#| msgid "Frequency:"
+msgid "Scale Frequency:"
+msgstr "Fréquence:"
+
+#. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_shelf_life
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20260810_shelf_life
 msgid "Shelf Life"
@@ -438,6 +434,20 @@ msgid "Sleeve Check"
 msgstr "Vérification étiquette"
 
 #. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
+#, fuzzy
+#| msgid "Stainless (4.0 mm)"
+msgid "Stainless (1.0mm)"
+msgstr "Inoxydable (4.0 mm)"
+
+#. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
+#, fuzzy
+#| msgid "Stainless (4.0 mm)"
+msgid "Stainless (2.0 mm)"
+msgstr "Inoxydable (4.0 mm)"
+
+#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 msgid "Stainless (3.5 mm)"
 msgstr "Inoxydable (3.5 mm)"
@@ -446,16 +456,6 @@ msgstr "Inoxydable (3.5 mm)"
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
 msgid "Stainless (4.0 mm)"
 msgstr "Inoxydable (4.0 mm)"
-
-#. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid "Stainless Detection Threshold (1.0mm)"
-msgstr "Seuil de détection Stainless (1.0mm)"
-
-#. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "Stainless Detection Threshold (2.0 mm)"
-msgstr "Seuil de détection Stainless (2.0mm)"
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_start_date
@@ -467,6 +467,12 @@ msgstr "Date de début"
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_subunit_check
 msgid "Subunit Check"
 msgstr "Vérification sous-emballage"
+
+#. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+msgid "Test a half empty product to test the weight rejection."
+msgstr ""
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_unit_check
@@ -607,6 +613,47 @@ msgstr "x_worksheet_large_20251126_id"
 #: model:ir.model.fields,field_description:impress_quality_worksheets.metal_log_line_x_worksheet_large_20260303_id
 msgid "x_worksheet_large_20260303_id"
 msgstr "x_worksheet_large_20260303_id"
+
+#~ msgid "Ceramic Detection Threshold (4.0 mm)"
+#~ msgstr "Seuil de détection de la céramique (4.0 mm)"
+
+#~ msgid ""
+#~ "During the last check (end of production), check that no cup is left in "
+#~ "the reject bin."
+#~ msgstr ""
+#~ "Lors de la dernière vérification (fin de la production), vérifier "
+#~ "qu'aucun produit n'est présent dans le réceptacle des rejets."
+
+#~ msgid ""
+#~ "During the last verification, make sure that no product is present in the "
+#~ "rejects bin"
+#~ msgstr ""
+#~ "Lors de la dernière vérification (fin de la production), vérifier "
+#~ "qu'aucun produit n'est présent dans le réceptacle des rejets"
+
+#~ msgid "Glass Detection Threshold (4.0 mm)"
+#~ msgstr "Seuil de détection du verre (4.0 mm)"
+
+#~ msgid ""
+#~ "If the ejection of one of the indicators is non-compliant, call quality "
+#~ "control, fill in a discrepency log, readjust the machine and test again "
+#~ "all products since the last compliant validation."
+#~ msgstr ""
+#~ "Si l'éjection de l'un des témoins est Non-Conforme, appeler le contrôle "
+#~ "de la qualité, remplir un registre d'écart, réajuster l'appareil et "
+#~ "repasser tous les produits depuis la dernière vérification conforme."
+
+#~ msgid ""
+#~ "If there is a metal reject during production, inform quality control."
+#~ msgstr ""
+#~ "Si un reject dû à la présence de métal a lieu pendant la production, "
+#~ "aviser le contrôle qualité."
+
+#~ msgid "Stainless Detection Threshold (1.0mm)"
+#~ msgstr "Seuil de détection Stainless (1.0mm)"
+
+#~ msgid "Stainless Detection Threshold (2.0 mm)"
+#~ msgstr "Seuil de détection Stainless (2.0mm)"
 
 #~ msgid "After repairs."
 #~ msgstr "Après réparations."
