@@ -143,11 +143,6 @@ msgid "Attachment Count"
 msgstr ""
 
 #. module: impress_quality_logs
-#: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__average
-msgid "Average"
-msgstr ""
-
-#. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log__average_threshold
 msgid "Average Threshold"
 msgstr ""
@@ -208,12 +203,12 @@ msgstr ""
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__ceramic_detection_value
-msgid "Ceramic detection value (2.381 mm)"
+msgid "Ceramic (2.381 mm)"
 msgstr ""
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__ceramic_detection_large_value
-msgid "Ceramic detection value (3.0 mm)"
+msgid "Ceramic (3.0 mm)"
 msgstr ""
 
 #. module: impress_quality_logs
@@ -375,12 +370,12 @@ msgstr ""
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__glass_detection_value
-msgid "Glass detection value (2.381 mm)"
+msgid "Glass (2.381 mm)"
 msgstr ""
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__glass_detection_large_value
-msgid "Glass detection value (3.0 mm)"
+msgid "Glass (3.0 mm)"
 msgstr ""
 
 #. module: impress_quality_logs
@@ -514,11 +509,6 @@ msgstr ""
 #. module: impress_quality_logs
 #: model:ir.model.fields.selection,name:impress_quality_logs.selection__worksheet_template__xray_indicator_size__large
 msgid "Large"
-msgstr ""
-
-#. module: impress_quality_logs
-#: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__last_check_for_product
-msgid "Last Check For Product"
 msgstr ""
 
 #. module: impress_quality_logs
@@ -1065,6 +1055,16 @@ msgid "Small"
 msgstr ""
 
 #. module: impress_quality_logs
+#: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__stainless_detection_value
+msgid "Stainless (1.0 mm)"
+msgstr ""
+
+#. module: impress_quality_logs
+#: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__stainless_detection_large_value
+msgid "Stainless (1.2 mm)"
+msgstr ""
+
+#. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_metal_log_line__stainless
 #: model_terms:ir.ui.view,arch_db:impress_quality_logs.view_metal_log_line_form
 msgid "Stainless (3.5 mm)"
@@ -1073,16 +1073,6 @@ msgstr ""
 #. module: impress_quality_logs
 #: model_terms:ir.ui.view,arch_db:impress_quality_logs.view_metal_log_line_form
 msgid "Stainless (4.0 mm)"
-msgstr ""
-
-#. module: impress_quality_logs
-#: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__stainless_detection_value
-msgid "Stainless detection value (1.0 mm)"
-msgstr ""
-
-#. module: impress_quality_logs
-#: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__stainless_detection_large_value
-msgid "Stainless detection value (1.2 mm)"
 msgstr ""
 
 #. module: impress_quality_logs
