@@ -22,6 +22,12 @@ msgid ""
 msgstr ""
 
 #. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+msgid "<span>At the start of each production:</span>"
+msgstr ""
+
+#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.HPPWorksheet_20250203_form_view
 msgid ""
 "<strong>Pour l'utilisation exclusive de Impress Foods. Mis à jour le 03\n"
@@ -139,12 +145,12 @@ msgstr ""
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid "Ceramic Detection Threshold (2.381mm)"
+msgid "Ceramic (2.381mm)"
 msgstr ""
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "Ceramic Detection Threshold (4.0 mm)"
+msgid "Ceramic (4.0 mm)"
 msgstr ""
 
 #. module: impress_quality_worksheets
@@ -175,27 +181,13 @@ msgid "Date Check"
 msgstr ""
 
 #. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid ""
-"During the last check (end of production), check that no cup is left in the "
-"reject bin."
-msgstr ""
-
-#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
 msgid ""
 "During the last check (end of production), check that no product is left in "
 "the reject bin."
-msgstr ""
-
-#. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-msgid ""
-"During the last verification, make sure that no product is present in the "
-"rejects bin"
 msgstr ""
 
 #. module: impress_quality_worksheets
@@ -224,8 +216,6 @@ msgid ""
 msgstr ""
 
 #. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
 msgid "Frequency:"
@@ -233,12 +223,12 @@ msgstr ""
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid "Glass Detection Threshold (2.381mm)"
+msgid "Glass (2.381mm)"
 msgstr ""
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "Glass Detection Threshold (4.0 mm)"
+msgid "Glass (4.0 mm)"
 msgstr ""
 
 #. module: impress_quality_worksheets
@@ -253,29 +243,20 @@ msgstr ""
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
 msgid ""
 "If the ejection of one of the indicators is non-compliant, call quality control, fill in a discrepency log, readjust the machine and test again all products since\n"
 "                                    the last compliant validation."
 msgstr ""
 
 #. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-msgid ""
-"If the ejection of one of the indicators is non-compliant, call quality "
-"control, fill in a discrepency log, readjust the machine and test again all "
-"products since the last compliant validation."
-msgstr ""
-
-#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-msgid "If there is a metal reject during production, call quality control."
-msgstr ""
-
-#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "If there is a metal reject during production, inform quality control."
+msgid "If there is a metal reject during production, call quality control."
 msgstr ""
 
 #. module: impress_quality_worksheets
@@ -295,6 +276,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_lot_id
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20260810_lot_id
 msgid "Lot"
+msgstr ""
+
+#. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+msgid "Metal Frequency:"
 msgstr ""
 
 #. module: impress_quality_worksheets
@@ -367,6 +354,12 @@ msgid "S'assurer que la balance est stable sur une table de travail."
 msgstr ""
 
 #. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+msgid "Scale Frequency:"
+msgstr ""
+
+#. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_shelf_life
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20260810_shelf_life
 msgid "Shelf Life"
@@ -389,6 +382,16 @@ msgid "Sleeve Check"
 msgstr ""
 
 #. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
+msgid "Stainless (1.0mm)"
+msgstr ""
+
+#. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
+msgid "Stainless (2.0 mm)"
+msgstr ""
+
+#. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 msgid "Stainless (3.5 mm)"
 msgstr ""
@@ -396,16 +399,6 @@ msgstr ""
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
 msgid "Stainless (4.0 mm)"
-msgstr ""
-
-#. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-msgid "Stainless Detection Threshold (1.0mm)"
-msgstr ""
-
-#. module: impress_quality_worksheets
-#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-msgid "Stainless Detection Threshold (2.0 mm)"
 msgstr ""
 
 #. module: impress_quality_worksheets
@@ -417,6 +410,12 @@ msgstr ""
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_subunit_check
 msgid "Subunit Check"
+msgstr ""
+
+#. module: impress_quality_worksheets
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
+#: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
+msgid "Test a half empty product to test the weight rejection."
 msgstr ""
 
 #. module: impress_quality_worksheets
