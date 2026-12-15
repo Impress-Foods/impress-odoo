@@ -36,7 +36,6 @@ class CodingLogLine(models.Model):
     @api.depends("quality_check_id")
     def _compute_coding_log_id(self):
         for record in self:
-            # Get the current worksheet field
             ws = record.active_worksheet_field
             if ws:
                 record.coding_log_id = record[ws].x_coding_log_id

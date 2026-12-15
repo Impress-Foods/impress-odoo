@@ -20,18 +20,12 @@
                     </group>
                     <div name="instructions">
                         <ol>
-                            <li
-                            >S'assurer que la balance est stable sur une table de travail.</li>
-                            <li
-                            >Faire la tare (cup + pellicule de plastique ou pochette).</li>
-                            <li
-                            >Prise du poids de 5 produits à toutes les 30 minutes lors du dosage.</li>
-                            <li
-                            >Comparer le poids du produit avec le poids visé pour cette production : si poids sous la cible ou + de 3g, faire un ajustement.</li>
-                            <li
-                            >Vérifier que le scellage est conforme (temps et température + les 5 positions si VC999 utilisé).</li>
-                            <li
-                            >Aviser le contrôle qualité si le poids est en dessous de la limite visée.</li>
+                            <li>S'assurer que la balance est stable sur une table de travail.</li>
+                            <li>Faire la tare (cup + pellicule de plastique ou pochette).</li>
+                            <li>Prise du poids de 5 produits à toutes les 30 minutes lors du dosage.</li>
+                            <li>Comparer le poids du produit avec le poids visé pour cette production : si poids sous la cible ou + de 3g, faire un ajustement.</li>
+                            <li>Vérifier que le scellage est conforme (temps et température + les 5 positions si VC999 utilisé).</li>
+                            <li>Aviser le contrôle qualité si le poids est en dessous de la limite visée.</li>
                         </ol>
                     </div>
                     <group>

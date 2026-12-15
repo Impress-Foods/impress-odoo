@@ -101,6 +101,9 @@
                         </group>
                     </group>
                     <group>
+                        <field name="quality_notes"/>
+                    </group>
+                    <group>
                         <group>
                             <field
                                 name="signature"
@@ -109,9 +112,6 @@
                             />
                             <field name="weekly_signature_date" readonly="1" />
                         </group>
-                    </group>
-                    <group>
-                        <field name="quality_notes" />
                     </group>
                 </sheet>
             </form>

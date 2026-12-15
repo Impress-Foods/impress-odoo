@@ -11,11 +11,6 @@ class CodingLog(models.Model):
     _name = "coding.log"
     _description = "Coding Log"
 
-    # Frozen when the log is created: the shelf life the operator checked the
-    # codes against, not the product's current one. The compute deliberately
-    # depends on product_id only, NOT on product_id.expiration_time, so later
-    # edits of the product do not rewrite past logs. Shown on the coding
-    # worksheets through their stored x_shelf_life (related to this field).
     shelf_life = fields.Integer(
         string="Expiration Date",
         compute="_compute_shelf_life",
@@ -89,7 +84,7 @@ class CodingLog(models.Model):
     def _compute_weekly_signature_date(self):
         for rec in self:
             if rec.signature:
-                rec.weekly_signature_date = datetime.now()  # noqa: DTZ005
+                rec.weekly_signature_date = datetime.now()
 
     def action_sign_log(self):
         for rec in self:

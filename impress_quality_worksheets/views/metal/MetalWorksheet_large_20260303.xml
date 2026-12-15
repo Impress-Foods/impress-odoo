@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id='MetalWorksheet_large_20260303_form_view' model='ir.ui.view'>
         <field name="name">Metal.worksheet.large.20260303.form.view</field>
@@ -21,34 +21,27 @@
                     <div>
                         <div>
                             <ul>
-                                <li
-                                >If the ejection of one of the indicators is non-compliant, call quality control, fill in a discrepency log, readjust the machine and test again all products since the last compliant validation.</li>
-                                <li
-                                >If there is a metal reject during production, call quality control.</li>
-                                <li
-                                >During the last check (end of production), check that no product is left in the reject bin.</li>
+                                <li>If the ejection of one of the indicators is non-compliant, call quality control, fill in a discrepency log, readjust the machine and test again all products since
+                                    the last compliant validation.</li>
+                                <li>If there is a metal reject during production, call quality control.</li>
+                                <li>During the last check (end of production), check that no product is left in the reject bin.</li>
                             </ul>
                         </div>
                         <div>
-                            <div style="font-weight: bold;">Frequency: </div>
+                            <div style="font-weight: bold;">Metal Frequency:</div>
                             <ul>
-                                <li
-                                >At the start and end of work shifts/production every day.</li>
-                                <li
-                                >At intervals of ≤2 hours producing continuously.</li>
+                                <li>At the start and end of work shifts/production every day.</li>
+                                <li>At intervals of ≤2 hours producing continuously.</li>
                                 <li>When changes happen in production lots.</li>
                                 <li>When changes happen after machine adjustments.</li>
                                 <li>After downtime following repairs.</li>
                             </ul>
-                        </div>
-                        <div>
+                            <div style="font-weight: bold;">Scale Frequency:</div>
+                            <span>At the start of each production:</span>
                             <ul>
-                                <li
-                                > Calibration : Compare the mass of a bottle with a table scale and the Loma, if the difference is of 2g et +, do a calibration. </li>
-                                <li
-                                > Filling: Compare the average mass of the bottles with the target weight. If the difference is of + / - 3g, adjust the filler. </li>
-                                <li
-                                > During the last verification, make sure that no product is present in the rejects bin</li>
+                                <li> Calibration : Compare the mass of a bottle with a table scale and the Loma, if the difference is of 2g et +, do a calibration. </li>
+                                <li> Filling: Compare the average mass of the bottles with the target weight. If the difference is of + / - 3g, adjust the filler. </li>
+                                <li> Test a half empty product to test the weight rejection.</li>
                             </ul>
                         </div>
                     </div>
@@ -90,8 +83,7 @@
                         </form>
                     </field>
                     <div class="text-center">
-                        <strong
-                        >Pour l'utilisation exclusive de Impress Foods. Mis à jour le 03 Mars 2026. Feuille de contrôle Détecteur de Métal (Gros indicateurs) </strong>
+                        <strong>Pour l'utilisation exclusive de Impress Foods. Mis à jour le 03 Mars 2026. Feuille de contrôle Détecteur de Métal (Gros indicateurs) </strong>
                     </div>
                 </sheet>
             </form>

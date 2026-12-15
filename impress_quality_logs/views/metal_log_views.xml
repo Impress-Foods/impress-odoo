@@ -72,6 +72,9 @@
 
                     <field name='log_line_ids' nolabel="1" readonly='1' />
                     <group>
+                        <field name="quality_notes"/>
+                    </group>
+                    <group>
                         <group>
                             <field
                                 name="signature"
@@ -90,9 +93,6 @@
                             />
                             <field name="monthly_signature_date" />
                         </group>
-                    </group>
-                    <group>
-                        <field name="quality_notes" />
                     </group>
                 </sheet>
             </form>
