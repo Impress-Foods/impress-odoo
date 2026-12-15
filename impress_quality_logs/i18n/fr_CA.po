@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e-20240710\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-03-04 17:01+0000\n"
-"PO-Revision-Date: 2026-11-11 19:54+0000\n"
+"PO-Revision-Date: 2026-12-15 16:07+0000\n"
 "Last-Translator: admin <cparadis@impressfoods.com>\n"
 "Language-Team: French (Canada) <http://translate.impressfoods.ca/projects/"
 "impress-odoo/impress_quality_logs/fr_CA/>\n"
@@ -215,17 +215,13 @@ msgstr "Code de la caisse"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__ceramic_detection_value
-#, fuzzy
-#| msgid "Ceramic detection value (2.381 mm)"
 msgid "Ceramic (2.381 mm)"
-msgstr "Seuil de détection céramique (2.381 mm)"
+msgstr "Céramique (2.381 mm)"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__ceramic_detection_large_value
-#, fuzzy
-#| msgid "Ceramic detection value (3.0 mm)"
 msgid "Ceramic (3.0 mm)"
-msgstr "Seuil de détection céramique (3.0 mm)"
+msgstr "Céramique (3.0 mm)"
 
 #. module: impress_quality_logs
 #: model_terms:ir.ui.view,arch_db:impress_quality_logs.view_hpp_log_line_search
@@ -386,17 +382,13 @@ msgstr "Abonnés (Contacts)"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__glass_detection_value
-#, fuzzy
-#| msgid "Glass detection value (2.381 mm)"
 msgid "Glass (2.381 mm)"
-msgstr "Seuil de détection verre (2.381 mm)"
+msgstr "Verre (2.381 mm)"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__glass_detection_large_value
-#, fuzzy
-#| msgid "Stainless (3.5 mm)"
 msgid "Glass (3.0 mm)"
-msgstr "Inoxydable (3.5 mm)"
+msgstr "Verre (3.0 mm)"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_metal_log_line__global_success
@@ -1078,17 +1070,13 @@ msgstr "Petit"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__stainless_detection_value
-#, fuzzy
-#| msgid "Stainless (4.0 mm)"
 msgid "Stainless (1.0 mm)"
-msgstr "Inoxydable (4.0 mm)"
+msgstr "Inoxydable (1.0 mm)"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_x_ray_log_line__stainless_detection_large_value
-#, fuzzy
-#| msgid "Stainless (3.5 mm)"
 msgid "Stainless (1.2 mm)"
-msgstr "Inoxydable (3.5 mm)"
+msgstr "Inoxydable (1.2 mm)"
 
 #. module: impress_quality_logs
 #: model:ir.model.fields,field_description:impress_quality_logs.field_metal_log_line__stainless

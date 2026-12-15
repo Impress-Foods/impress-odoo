@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e-20240710\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-03-03 20:06+0000\n"
-"PO-Revision-Date: 2026-08-17 14:34+0000\n"
+"PO-Revision-Date: 2026-12-15 16:06+0000\n"
 "Last-Translator: admin <cparadis@impressfoods.com>\n"
 "Language-Team: French (Canada) <http://translate.impressfoods.ca/projects/"
 "impress-odoo/impress_quality_worksheets/fr_CA/>\n"
@@ -33,7 +33,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
 msgid "<span>At the start of each production:</span>"
-msgstr ""
+msgstr "<span>Au début de chaque production:</span>"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.HPPWorksheet_20250203_form_view
@@ -172,17 +172,13 @@ msgstr "Code de la caisse"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-#, fuzzy
-#| msgid "Ceramic Detection Threshold (2.381mm)"
 msgid "Ceramic (2.381mm)"
-msgstr "Seuil de détection de la céramique (2.381mm)"
+msgstr "Céramique (2.381mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-#, fuzzy
-#| msgid "Stainless (4.0 mm)"
 msgid "Ceramic (4.0 mm)"
-msgstr "Inoxydable (4.0 mm)"
+msgstr "Céramique (4.0 mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.codingWorksheet_20260810_form_view
@@ -260,17 +256,13 @@ msgstr "Fréquence:"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-#, fuzzy
-#| msgid "Glass Detection Threshold (2.381mm)"
 msgid "Glass (2.381mm)"
-msgstr "Seuil de détection du verre (2.381mm)"
+msgstr "Verre (2.381mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-#, fuzzy
-#| msgid "Stainless (4.0 mm)"
 msgid "Glass (4.0 mm)"
-msgstr "Inoxydable (4.0 mm)"
+msgstr "Verre (4.0 mm)"
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250203_hpp_log_id
@@ -329,10 +321,8 @@ msgstr "Lot"
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-#, fuzzy
-#| msgid "Frequency:"
 msgid "Metal Frequency:"
-msgstr "Fréquence:"
+msgstr "Fréquence Métal:"
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_quality_check_worksheet_template_15_field_x_name
@@ -406,10 +396,8 @@ msgstr "S'assurer que la balance est stable sur une table de travail."
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
-#, fuzzy
-#| msgid "Frequency:"
 msgid "Scale Frequency:"
-msgstr "Fréquence:"
+msgstr "Fréquence Balance:"
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_shelf_life
@@ -435,17 +423,13 @@ msgstr "Vérification étiquette"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_20250303_form_view
-#, fuzzy
-#| msgid "Stainless (4.0 mm)"
 msgid "Stainless (1.0mm)"
-msgstr "Inoxydable (4.0 mm)"
+msgstr "Inoxydable (1.0 mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.x_rayWorksheet_large_20251126_form_view
-#, fuzzy
-#| msgid "Stainless (4.0 mm)"
 msgid "Stainless (2.0 mm)"
-msgstr "Inoxydable (4.0 mm)"
+msgstr "Inoxydable (2.0 mm)"
 
 #. module: impress_quality_worksheets
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
@@ -472,7 +456,7 @@ msgstr "Vérification sous-emballage"
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_20250203_form_view
 #: model_terms:ir.ui.view,arch_db:impress_quality_worksheets.MetalWorksheet_large_20260303_form_view
 msgid "Test a half empty product to test the weight rejection."
-msgstr ""
+msgstr "Passer 1 produit à moitié vide afin de tester le rejet de poids."
 
 #. module: impress_quality_worksheets
 #: model:ir.model.fields,field_description:impress_quality_worksheets.x_worksheet_20250303_unit_check
