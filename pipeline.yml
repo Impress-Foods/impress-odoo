@@ -63,3 +63,6 @@ module_whitelist:
   - web_remember_tree_column_width
   - web_refresher
   - web_group_expand
+  - web_chatter_position
+  - web_notify
+  - web_notify_upgrade
